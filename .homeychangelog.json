@@ -1,4 +1,40 @@
 {
+  "2.16.1": {
+    "en": "Clearer store description: ThermoPlan controls heating, air conditioning and fans directly, without Flows. Settings page buttons and error messages now always follow the Homey language. No change in behaviour.",
+    "fr": "Description du store clarifiée : ThermoPlan pilote directement le chauffage, la climatisation et la ventilation, sans Flow. Les boutons de la page de réglages et les messages d’erreur suivent désormais toujours la langue de Homey. Aucun changement de fonctionnement.",
+    "nl": "Duidelijkere beschrijving in de store: ThermoPlan stuurt verwarming, airconditioning en ventilatie rechtstreeks aan, zonder Flows. Knoppen op de instellingenpagina en foutmeldingen volgen nu altijd de taal van Homey. Geen wijziging in de werking.",
+    "de": "Klarere Store-Beschreibung: ThermoPlan steuert Heizung, Klimaanlage und Lüftung direkt, ohne Flows. Schaltflächen der Einstellungsseite und Fehlermeldungen folgen jetzt immer der Homey-Sprache. Keine Änderung der Funktionsweise."
+  },
+  "2.16.0": {
+    "en": "Heaters driven by an on/off module (plug or relay set to “Heater” in Homey) can now be added to heating schedules. ThermoPlan switches them on and off itself from the room sensor, or from the average of the sensors in the schedule’s zones, with a margin around the set point.",
+    "fr": "Les radiateurs pilotés par un module on/off (prise ou relais déclaré « Radiateur » dans Homey) peuvent maintenant être ajoutés aux programmes de chauffage. ThermoPlan les allume et les éteint lui-même d’après la sonde de la pièce, ou la moyenne des sondes des zones du programme, avec une marge autour de la consigne.",
+    "nl": "Radiatoren die via een aan/uit-module worden aangestuurd (stekker of relais ingesteld als „Verwarming” in Homey) kunnen nu aan verwarmingsschema's worden toegevoegd. ThermoPlan zet ze zelf aan en uit op basis van de kamersensor, of het gemiddelde van de sensoren in de zones van het schema, met een marge rond de doeltemperatuur.",
+    "de": "Heizkörper, die über ein Ein/Aus-Modul gesteuert werden (Stecker oder Relais in Homey als „Heizung“ eingestellt), können jetzt zu Heizzeitplänen hinzugefügt werden. ThermoPlan schaltet sie selbst ein und aus, anhand des Raumsensors oder des Durchschnitts der Sensoren in den Zonen des Zeitplans, mit einer Spanne um die Solltemperatur."
+  },
+  "2.15.0": {
+    "en": "Room sensor: new choice “Average of the sensors in the schedule’s zones”. ThermoPlan then decides itself when to heat (or cool) from the average temperature of the ticked rooms, with a margin around the set point. Sensors built into the controlled radiators, valves or air conditioners are only used when there is no other sensor; each sensor can also be ticked or unticked by hand.",
+    "fr": "Sonde de la pièce : nouveau choix « Moyenne des sondes des zones du programme ». ThermoPlan décide alors lui-même de chauffer (ou de refroidir) d’après la température moyenne des pièces cochées, avec une marge autour de la consigne. Les sondes intégrées aux radiateurs, têtes ou clims pilotés ne servent que s’il n’y a aucune autre sonde ; chaque sonde peut aussi être cochée ou décochée à la main.",
+    "nl": "Kamersensor: nieuwe keuze „Gemiddelde van de sensoren in de zones van het schema”. ThermoPlan beslist dan zelf wanneer er verwarmd (of gekoeld) wordt op basis van de gemiddelde temperatuur van de aangevinkte kamers, met een marge rond de doeltemperatuur. Sensoren in de aangestuurde radiatoren, radiatorkranen of airco's worden alleen gebruikt als er geen andere sensor is; elke sensor kan ook met de hand aan- of uitgevinkt worden.",
+    "de": "Raumsensor: neue Auswahl „Durchschnitt der Sensoren in den Zonen des Zeitplans“. ThermoPlan entscheidet dann selbst, wann geheizt (oder gekühlt) wird, anhand der Durchschnittstemperatur der angekreuzten Räume, mit einer Spanne um die Solltemperatur. In gesteuerte Heizkörper, Ventile oder Klimaanlagen eingebaute Sensoren werden nur genutzt, wenn es keinen anderen Sensor gibt; jeder Sensor kann auch von Hand an- oder abgewählt werden."
+  },
+  "2.14.1": {
+    "en": "Virtual thermostat: new “Disabled” choice on the device card (and in the thermostat mode Flow cards). A disabled schedule now shows “Disabled” instead of “Fully manual”; choosing another mode, or changing the set point, enables it again.",
+    "fr": "Thermostat virtuel : nouveau choix « Désactivé » sur la carte de l’appareil (et dans les cartes Flow du mode du thermostat). Un programme désactivé affiche maintenant « Désactivé » au lieu de « Entièrement manuel » ; choisir un autre mode, ou changer la consigne, le réactive.",
+    "nl": "Virtuele thermostaat: nieuwe keuze „Uitgeschakeld” op de apparaatkaart (en in de Flow-kaarten voor de thermostaatmodus). Een uitgeschakeld schema toont nu „Uitgeschakeld” in plaats van „Volledig handmatig”; een andere modus kiezen of de doeltemperatuur wijzigen schakelt het weer in.",
+    "de": "Virtueller Thermostat: neue Auswahl „Deaktiviert“ auf der Gerätekarte (und in den Flow-Karten zum Thermostatmodus). Ein deaktivierter Zeitplan zeigt jetzt „Deaktiviert“ statt „Vollständig manuell“; ein anderer Modus oder eine neue Solltemperatur aktiviert ihn wieder."
+  },
+  "2.14.0": {
+    "en": "New option per schedule: stop it as soon as nobody is home (right away or after its own delay), even without the general pause. When someone is back, the schedule resumes, or stays disabled if you prefer.",
+    "fr": "Nouvelle option par programme : l’arrêter dès que personne n’est à la maison (tout de suite ou après son propre délai), même sans la pause générale. Au retour de quelqu’un, le programme reprend, ou reste désactivé si vous le préférez.",
+    "nl": "Nieuwe optie per schema: stop het zodra niemand thuis is (meteen of na een eigen vertraging), ook zonder de algemene pauze. Als iemand terugkomt, hervat het schema, of blijft het uitgeschakeld als je dat liever hebt.",
+    "de": "Neue Option pro Zeitplan: ihn stoppen, sobald niemand zu Hause ist (sofort oder nach eigener Verzögerung), auch ohne die allgemeine Pause. Kommt jemand zurück, läuft der Zeitplan weiter oder bleibt auf Wunsch deaktiviert."
+  },
+  "2.13.0": {
+    "en": "New Flow cards on the temperature of a schedule (room sensor or average of its devices): trigger “The temperature of … changed” and condition “The temperature of … is above … °C”.",
+    "fr": "Nouvelles cartes Flow sur la température d’un programme (sonde de la pièce ou moyenne de ses appareils) : déclencheur « La température de … a changé » et condition « La température de … est au-dessus de … °C ».",
+    "nl": "Nieuwe Flow-kaarten voor de temperatuur van een schema (kamersensor of gemiddelde van de apparaten): trigger „De temperatuur van … is veranderd” en voorwaarde „De temperatuur van … is hoger dan … °C”.",
+    "de": "Neue Flow-Karten zur Temperatur eines Zeitplans (Raumsensor oder Mittelwert seiner Geräte): Auslöser „Die Temperatur von … hat sich geändert“ und Bedingung „Die Temperatur von … ist über … °C“."
+  },
   "2.12.1": {
     "en": "Widget: fixed a possible blank widget on some Homey versions (height adjustment). Day letters of the time slots now follow the Homey language.",
     "fr": "Widget : correction d’un widget pouvant rester vide sur certaines versions de Homey (ajustement de la hauteur). Les initiales des jours des plages suivent la langue de Homey.",

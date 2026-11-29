@@ -9,7 +9,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = os.path.join(ROOT, '.homeycompose')
-VERSION = '2.12.1'
+VERSION = '2.16.1'
 
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'i18n-nl-de.json'), encoding='utf-8') as _f:
@@ -60,6 +60,7 @@ TMODES = [
     ('0', t('Schedule (automatic)', 'Programme (automatique)')),
     ('6', t('Manual until midnight', 'Manuel jusqu’à minuit')),
     ('7', t('Fully manual', 'Entièrement manuel')),
+    ('8', t('Disabled', 'Désactivé')),  # le programme ne pilote plus rien (plan.enabled = false)
 ]
 ONOFF = [('true', t('enabled', 'activé')), ('false', t('disabled', 'désactivé'))]
 
@@ -200,7 +201,30 @@ write('.homeycompose/flow/triggers/season_changed.json', {
                 'example': t('Summer (cooling & fans)', 'Été (climatisation et ventilation)')}],
 })
 
+write('.homeycompose/flow/triggers/plan_temperature_changed.json', {
+    'title': t('The temperature of a schedule changed', 'La température d’un programme a changé'),
+    'titleFormatted': t('The temperature of [[plan]] changed', 'La température de [[plan]] a changé'),
+    'hint': t('Room sensor of the schedule if one is chosen, otherwise the average of its devices. Checked every minute.',
+              'Sonde de la pièce du programme si elle est choisie, sinon moyenne de ses appareils. Vérifié chaque minute.'),
+    'args': [PLAN_ARG],
+    'tokens': [
+        {'name': 'temperature', 'type': 'number', 'title': t('Temperature', 'Température'), 'example': 20.5},
+        {'name': 'previous', 'type': 'number', 'title': t('Previous temperature', 'Température précédente'), 'example': 20.3},
+        {'name': 'plan_name', 'type': 'string', 'title': t('Schedule', 'Programme'), 'example': t('Living room', 'Salon')},
+    ],
+})
+
 # ---------------------------------------------------------------- Conditions
+write('.homeycompose/flow/conditions/plan_temperature_above.json', {
+    'title': t('The temperature of a schedule !{{is|is not}} above...',
+               'La température d’un programme !{{est|n’est pas}} au-dessus de...'),
+    'titleFormatted': t('The temperature of [[plan]] !{{is|is not}} above [[temperature]] °C',
+                        'La température de [[plan]] !{{est|n’est pas}} au-dessus de [[temperature]] °C'),
+    'hint': t('Room sensor of the schedule if one is chosen, otherwise the average of its devices. Use “is not” for “below or equal”.',
+              'Sonde de la pièce du programme si elle est choisie, sinon moyenne de ses appareils. « n’est pas » = en dessous ou égale.'),
+    'args': [PLAN_ARG, {'type': 'number', 'name': 'temperature', 'title': t('Temperature', 'Température'),
+                        'placeholder': '20', 'min': -20, 'max': 50, 'step': 0.5}],
+})
 write('.homeycompose/flow/conditions/mode_is.json', {
     'title': t('The mode is !{{|not}}...', 'Le mode !{{est|n’est pas}}...'),
     'titleFormatted': t('The mode !{{is|is not}} [[mode]]', 'Le mode !{{est|n’est pas}} [[mode]]'),

@@ -37,6 +37,15 @@
         "nl": "Volledig handmatig",
         "de": "Vollständig manuell"
       }
+    },
+    {
+      "id": "8",
+      "title": {
+        "en": "Disabled",
+        "fr": "Désactivé",
+        "nl": "Uitgeschakeld",
+        "de": "Deaktiviert"
+      }
     }
   ]
 }

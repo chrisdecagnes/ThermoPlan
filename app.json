@@ -1,7 +1,7 @@
 {
   "_comment": "Ce fichier est généré depuis .homeycompose, ne pas modifier directement.",
   "id": "fr.cpistre.thermoplan",
-  "version": "2.12.1",
+  "version": "2.16.1",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -185,6 +185,15 @@
             "fr": "Entièrement manuel",
             "nl": "Volledig handmatig",
             "de": "Vollständig manuell"
+          }
+        },
+        {
+          "id": "8",
+          "title": {
+            "en": "Disabled",
+            "fr": "Désactivé",
+            "nl": "Uitgeschakeld",
+            "de": "Deaktiviert"
           }
         }
       ]
@@ -420,6 +429,85 @@
         ]
       },
       {
+        "id": "plan_temperature_changed",
+        "title": {
+          "en": "The temperature of a schedule changed",
+          "fr": "La température d’un programme a changé",
+          "nl": "De temperatuur van een schema is veranderd",
+          "de": "Die Temperatur eines Zeitplans hat sich geändert"
+        },
+        "titleFormatted": {
+          "en": "The temperature of [[plan]] changed",
+          "fr": "La température de [[plan]] a changé",
+          "nl": "De temperatuur van [[plan]] is veranderd",
+          "de": "Die Temperatur von [[plan]] hat sich geändert"
+        },
+        "hint": {
+          "en": "Room sensor of the schedule if one is chosen, otherwise the average of its devices. Checked every minute.",
+          "fr": "Sonde de la pièce du programme si elle est choisie, sinon moyenne de ses appareils. Vérifié chaque minute.",
+          "nl": "Kamersensor van het schema als die gekozen is, anders het gemiddelde van de apparaten. Elke minuut gecontroleerd.",
+          "de": "Raumsensor des Zeitplans, falls gewählt, sonst der Mittelwert seiner Geräte. Jede Minute geprüft."
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "plan",
+            "title": {
+              "en": "Schedule",
+              "fr": "Programme",
+              "nl": "Schema",
+              "de": "Zeitplan"
+            },
+            "placeholder": {
+              "en": "Search for a schedule...",
+              "fr": "Rechercher un programme...",
+              "nl": "Zoek een schema...",
+              "de": "Zeitplan suchen..."
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "temperature",
+            "type": "number",
+            "title": {
+              "en": "Temperature",
+              "fr": "Température",
+              "nl": "Temperatuur",
+              "de": "Temperatur"
+            },
+            "example": 20.5
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous temperature",
+              "fr": "Température précédente",
+              "nl": "Vorige temperatuur",
+              "de": "Vorherige Temperatur"
+            },
+            "example": 20.3
+          },
+          {
+            "name": "plan_name",
+            "type": "string",
+            "title": {
+              "en": "Schedule",
+              "fr": "Programme",
+              "nl": "Schema",
+              "de": "Zeitplan"
+            },
+            "example": {
+              "en": "Living room",
+              "fr": "Salon",
+              "nl": "Woonkamer",
+              "de": "Wohnzimmer"
+            }
+          }
+        ]
+      },
+      {
         "id": "season_changed",
         "title": {
           "en": "The season changed",
@@ -608,6 +696,59 @@
         ]
       },
       {
+        "id": "plan_temperature_above",
+        "title": {
+          "en": "The temperature of a schedule !{{is|is not}} above...",
+          "fr": "La température d’un programme !{{est|n’est pas}} au-dessus de...",
+          "nl": "De temperatuur van een schema !{{is|is niet}} hoger dan...",
+          "de": "Die Temperatur eines Zeitplans !{{ist|ist nicht}} über..."
+        },
+        "titleFormatted": {
+          "en": "The temperature of [[plan]] !{{is|is not}} above [[temperature]] °C",
+          "fr": "La température de [[plan]] !{{est|n’est pas}} au-dessus de [[temperature]] °C",
+          "nl": "De temperatuur van [[plan]] !{{is|is niet}} hoger dan [[temperature]] °C",
+          "de": "Die Temperatur von [[plan]] !{{ist|ist nicht}} über [[temperature]] °C"
+        },
+        "hint": {
+          "en": "Room sensor of the schedule if one is chosen, otherwise the average of its devices. Use “is not” for “below or equal”.",
+          "fr": "Sonde de la pièce du programme si elle est choisie, sinon moyenne de ses appareils. « n’est pas » = en dessous ou égale.",
+          "nl": "Kamersensor van het schema als die gekozen is, anders het gemiddelde van de apparaten. Gebruik „is niet” voor „lager of gelijk”.",
+          "de": "Raumsensor des Zeitplans, falls gewählt, sonst der Mittelwert seiner Geräte. „Ist nicht“ bedeutet „darunter oder gleich“."
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "plan",
+            "title": {
+              "en": "Schedule",
+              "fr": "Programme",
+              "nl": "Schema",
+              "de": "Zeitplan"
+            },
+            "placeholder": {
+              "en": "Search for a schedule...",
+              "fr": "Rechercher un programme...",
+              "nl": "Zoek een schema...",
+              "de": "Zeitplan suchen..."
+            }
+          },
+          {
+            "type": "number",
+            "name": "temperature",
+            "title": {
+              "en": "Temperature",
+              "fr": "Température",
+              "nl": "Temperatuur",
+              "de": "Temperatur"
+            },
+            "placeholder": "20",
+            "min": -20,
+            "max": 50,
+            "step": 0.5
+          }
+        ]
+      },
+      {
         "id": "season_is",
         "title": {
           "en": "The season !{{is|is not}}...",
@@ -718,6 +859,15 @@
                   "fr": "Entièrement manuel",
                   "nl": "Volledig handmatig",
                   "de": "Vollständig manuell"
+                }
+              },
+              {
+                "id": "8",
+                "label": {
+                  "en": "Disabled",
+                  "fr": "Désactivé",
+                  "nl": "Uitgeschakeld",
+                  "de": "Deaktiviert"
                 }
               }
             ]
@@ -1117,6 +1267,15 @@
                   "fr": "Entièrement manuel",
                   "nl": "Volledig handmatig",
                   "de": "Vollständig manuell"
+                }
+              },
+              {
+                "id": "8",
+                "label": {
+                  "en": "Disabled",
+                  "fr": "Désactivé",
+                  "nl": "Uitgeschakeld",
+                  "de": "Deaktiviert"
                 }
               }
             ]

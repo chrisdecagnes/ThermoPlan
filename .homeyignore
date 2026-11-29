@@ -1,6 +1,25 @@
+# Fichiers de développement, de documentation et d'installation depuis un ordinateur :
+# exclus du paquet publié sur le Homey App Store.
 test/
 scripts/
 bench/
+docs/
 *.md
 .git*
-docs/
+.github/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.zip
+*.bat
+*.cmd
+*.ps1
+*.sh
+INSTALL*
+INSTALLER*
+installer*
+LISEZMOI*
+lisezmoi*
+README-INSTALL*

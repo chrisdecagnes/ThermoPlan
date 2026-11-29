@@ -1,6 +1,6 @@
 {
   "name": "fr.cpistre.thermoplan",
-  "version": "2.12.1",
+  "version": "2.16.1",
   "description": "ThermoPlan : chauffage, climatisation et ventilation pour Homey (SDK 3)",
   "main": "app.js",
   "license": "GPL-3.0",

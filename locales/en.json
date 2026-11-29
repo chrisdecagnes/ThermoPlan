@@ -15,7 +15,8 @@
   "thermostat_mode": {
     "0": "Schedule (automatic)",
     "6": "Manual until midnight",
-    "7": "Fully manual"
+    "7": "Fully manual",
+    "8": "Disabled"
   },
   "types": {
     "heating": "Heating",
@@ -29,7 +30,14 @@
     "outdoor": "Average outdoor temperature"
   },
   "errors": {
-    "plan_not_found": "Schedule not found"
+    "plan_not_found": "Schedule not found",
+    "no_temperature": "No temperature measured for this schedule",
+    "invalid_plan": "Invalid schedule",
+    "invalid_value": "Invalid value",
+    "unknown_mode": "Unknown mode: __value__",
+    "unknown_season": "Unknown season: __value__",
+    "unknown_value": "Unknown value: __value__",
+    "device_unavailable": "device unavailable"
   },
   "device": {
     "pair": "Schedule __name__",
@@ -45,7 +53,8 @@
     "away_on": "🏠 Nobody home: schedules paused",
     "away_off": "🏠 Back home: schedules resumed",
     "window_open": "🪟 Window open: “__names__” stopped (__plan__)",
-    "window_closed": "🪟 Window closed: “__names__” back on schedule (__plan__)"
+    "window_closed": "🪟 Window closed: “__names__” back on schedule (__plan__)",
+    "plan_away_disabled": "🏠 Nobody home: schedule “__plan__” disabled"
   },
   "widget": {
     "season": "Season: __season__",
@@ -82,7 +91,8 @@
       "save": "Save",
       "delete": "Delete",
       "off": "Off",
-      "on": "On"
+      "on": "On",
+      "error": "Error"
     },
     "season_short": {
       "auto": "Dates",
@@ -239,7 +249,22 @@
       "ac_fan_quiet": "Quiet",
       "room_title": "Room sensor",
       "room_sensor": "Sensor",
-      "room_none": "— None: devices’ own temperature —",
+      "room_none": "— None: each device regulates with its own sensor —",
+      "room_zones": "Average of the sensors in the schedule’s zones",
+      "room_zones_short": "Zones average",
+      "room_zones_now": "Current average: __value__ (__names__)",
+      "room_zones_wait": "Sensors used: __names__ (no reading yet)",
+      "room_zones_none": "No temperature sensor in this schedule’s zones: tick the room(s) in “Zones and devices”.",
+      "room_zones_hint": "Temperature sensors in the ticked zones (and in the zones of the chosen devices). Sensors built into the schedule’s radiators, valves or air conditioners are only used when there is no other sensor.",
+      "room_zones_pick": "Sensors used for the average",
+      "room_zones_own": "built into a controlled device",
+      "room_zones_auto": "↺ Automatic choice",
+      "room_zones_custom_hint": "Manual choice: only the ticked sensors count. A sensor added to the room later is not used until you tick it.",
+      "room_zones_none_checked": "No sensor ticked: the schedule runs without regulation by ThermoPlan.",
+      "room_switch_info": "On/off heaters: ThermoPlan switches them on below “set point − margin” and off above “set point + margin” from the average of the zones’ sensors (__value__: __names__). Pick a sensor above to use another one.",
+      "room_switch_none": "On/off heaters: no temperature sensor in this schedule’s zones, they will stay off. Pick a sensor above, or tick the room where a sensor is.",
+      "switch_heater": "on/off heater",
+      "reg_nodata": "no reading: on/off heaters off",
       "room_now": "Current reading: __value__",
       "room_display": "Display only",
       "room_regulate": "Regulated by ThermoPlan",
@@ -259,6 +284,19 @@
       "reg_on_fan": "fans on",
       "reg_idle": "standby",
       "badge_away": "Away",
+      "presence_title": "Nobody home",
+      "presence_enable": "Stop this schedule when nobody is home",
+      "presence_delay": "Stop after",
+      "presence_now": "Right away",
+      "presence_return": "When someone is back",
+      "presence_resume": "Resume the schedule",
+      "presence_keep_off": "Keep it disabled",
+      "presence_resume_hint": "The schedule restarts on its own as soon as someone is back.",
+      "presence_keep_off_hint": "The schedule is disabled: turn it back on yourself (Enabled switch, widget or Flow card).",
+      "presence_what_heating": "While away: heating off (7 °C frost protection for radiator valves).",
+      "presence_what_cooling": "While away: air conditioning off.",
+      "presence_what_fan": "While away: fans off.",
+      "presence_hint": "Works even if the general pause (Settings tab) is off. Uses Homey users’ presence or the “Away” Flow card.",
       "away_card": "🏠 Away · paused",
       "status_away": "nobody home: paused",
       "window_title": "Open window",

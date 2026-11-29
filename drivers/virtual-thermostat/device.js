@@ -85,7 +85,7 @@ class VirtualThermostatDevice extends Homey.Device {
     if (!this.getAvailable()) await this.setAvailable();
 
     const status = this.controller.planStatus(plan);
-    const mode = plan.enabled ? (plan.thermostatMode || ThermostatMode.Automatic) : ThermostatMode.FullManual;
+    const mode = plan.enabled ? (plan.thermostatMode || ThermostatMode.Automatic) : ThermostatMode.Disabled;
     if (await this.setIfChanged('thermostat_override', String(mode))) {
       await this.driver.triggerOverrideChanged(this, mode);
     }
@@ -109,7 +109,13 @@ class VirtualThermostatDevice extends Homey.Device {
     if (!plan) return;
     this.log(`Consigne manuelle ${value}`);
 
-    if (plan.thermostatMode !== ThermostatMode.FullManual) {
+    if (!plan.enabled) {
+      // programme désactivé : toucher la consigne le réactive en « Manuel jusqu'à minuit »
+      this.repository.patch(plan.id, { enabled: true, thermostatMode: ThermostatMode.OverrideDay });
+      if (await this.setIfChanged('thermostat_override', String(ThermostatMode.OverrideDay))) {
+        await this.driver.triggerOverrideChanged(this, ThermostatMode.OverrideDay);
+      }
+    } else if (plan.thermostatMode !== ThermostatMode.FullManual) {
       this.repository.patch(plan.id, { thermostatMode: ThermostatMode.OverrideDay }, { notify: false });
       if (await this.setIfChanged('thermostat_override', String(ThermostatMode.OverrideDay))) {
         await this.driver.triggerOverrideChanged(this, ThermostatMode.OverrideDay);
@@ -118,17 +124,19 @@ class VirtualThermostatDevice extends Homey.Device {
     await this.controller.setManualTemperature(plan, value);
   }
 
-  /** Changement du mode du thermostat (automatique / jusqu'à minuit / manuel). */
+  /** Changement du mode du thermostat (automatique / jusqu'à minuit / manuel / désactivé). */
   async changeThermostatMode(mode, updateCapability = true) {
     const plan = this.plan;
     if (!plan) return;
-    if (![ThermostatMode.Automatic, ThermostatMode.OverrideDay, ThermostatMode.FullManual].includes(mode)) {
-      throw new Error('mode');
+    if (![ThermostatMode.Automatic, ThermostatMode.OverrideDay, ThermostatMode.FullManual, ThermostatMode.Disabled].includes(mode)) {
+      throw new Error(this.homey.__('errors.unknown_mode', { value: mode }));
     }
     this.log(`Mode du thermostat ${mode}`);
-    const changes = { thermostatMode: mode };
-    // repasser en automatique réactive un plan désactivé
-    if (mode === ThermostatMode.Automatic && !plan.enabled) changes.enabled = true;
+    // « Désactivé » = programme désactivé, comme l'interrupteur Actif (le mode repart en automatique) ;
+    // tout autre mode réactive un programme désactivé.
+    const changes = mode === ThermostatMode.Disabled
+      ? { enabled: false, thermostatMode: ThermostatMode.Automatic }
+      : { thermostatMode: mode, enabled: true };
     this.repository.patch(plan.id, changes); // notifie le contrôleur, qui réapplique si besoin
     if (updateCapability) await this.setIfChanged('thermostat_override', String(mode));
     await this.driver.triggerOverrideChanged(this, mode);

@@ -15,7 +15,8 @@
   "thermostat_mode": {
     "0": "Zeitplan (automatisch)",
     "6": "Manuell bis Mitternacht",
-    "7": "Vollständig manuell"
+    "7": "Vollständig manuell",
+    "8": "Deaktiviert"
   },
   "types": {
     "heating": "Heizung",
@@ -29,7 +30,14 @@
     "outdoor": "Durchschnittliche Außentemperatur"
   },
   "errors": {
-    "plan_not_found": "Zeitplan nicht gefunden"
+    "plan_not_found": "Zeitplan nicht gefunden",
+    "no_temperature": "Für diesen Zeitplan wurde keine Temperatur gemessen",
+    "invalid_plan": "Ungültiger Zeitplan",
+    "invalid_value": "Ungültiger Wert",
+    "unknown_mode": "Unbekannter Modus: __value__",
+    "unknown_season": "Unbekannte Jahreszeit: __value__",
+    "unknown_value": "Unbekannter Wert: __value__",
+    "device_unavailable": "Gerät nicht verfügbar"
   },
   "device": {
     "pair": "Zeitplan __name__",
@@ -45,7 +53,8 @@
     "away_on": "🏠 Niemand zu Hause: Zeitpläne pausiert",
     "away_off": "🏠 Wieder zu Hause: Zeitpläne fortgesetzt",
     "window_open": "🪟 Fenster offen: „__names__“ gestoppt (__plan__)",
-    "window_closed": "🪟 Fenster geschlossen: „__names__“ folgt wieder dem Zeitplan (__plan__)"
+    "window_closed": "🪟 Fenster geschlossen: „__names__“ folgt wieder dem Zeitplan (__plan__)",
+    "plan_away_disabled": "🏠 Niemand zu Hause: Zeitplan „__plan__“ deaktiviert"
   },
   "widget": {
     "season": "Jahreszeit: __season__",
@@ -82,7 +91,8 @@
       "save": "Speichern",
       "delete": "Löschen",
       "off": "Aus",
-      "on": "An"
+      "on": "An",
+      "error": "Fehler"
     },
     "season_short": {
       "auto": "Daten",
@@ -239,7 +249,22 @@
       "ac_fan_quiet": "Leise",
       "room_title": "Raumsensor",
       "room_sensor": "Sensor",
-      "room_none": "— Keiner: eigene Temperatur der Geräte —",
+      "room_none": "— Keiner: jedes Gerät regelt mit seinem eigenen Sensor —",
+      "room_zones": "Durchschnitt der Sensoren in den Zonen des Zeitplans",
+      "room_zones_short": "Durchschnitt der Zonen",
+      "room_zones_now": "Aktueller Durchschnitt: __value__ (__names__)",
+      "room_zones_wait": "Verwendete Sensoren: __names__ (noch kein Messwert)",
+      "room_zones_none": "Kein Temperatursensor in den Zonen dieses Zeitplans: Raum/Räume unter „Zonen und Geräte“ ankreuzen.",
+      "room_zones_hint": "Temperatursensoren in den angekreuzten Zonen (und in den Zonen der gewählten Geräte). In Heizkörper, Ventile oder Klimaanlagen des Zeitplans eingebaute Sensoren werden nur genutzt, wenn es keinen anderen Sensor gibt.",
+      "room_zones_pick": "Für den Durchschnitt verwendete Sensoren",
+      "room_zones_own": "in ein gesteuertes Gerät eingebaut",
+      "room_zones_auto": "↺ Automatische Auswahl",
+      "room_zones_custom_hint": "Manuelle Auswahl: Nur die angekreuzten Sensoren zählen. Ein später im Raum hinzugefügter Sensor wird erst verwendet, wenn du ihn ankreuzt.",
+      "room_zones_none_checked": "Kein Sensor angekreuzt: Der Zeitplan läuft ohne Regelung durch ThermoPlan.",
+      "room_switch_info": "Ein/Aus-Heizkörper: ThermoPlan schaltet sie unter „Solltemperatur − Spanne“ ein und über „Solltemperatur + Spanne“ aus, anhand des Durchschnitts der Sensoren in den Zonen (__value__: __names__). Wähle oben einen Sensor, um einen anderen zu verwenden.",
+      "room_switch_none": "Ein/Aus-Heizkörper: kein Temperatursensor in den Zonen dieses Zeitplans, sie bleiben aus. Wähle oben einen Sensor oder kreuze den Raum mit einem Sensor an.",
+      "switch_heater": "Ein/Aus-Heizkörper",
+      "reg_nodata": "kein Messwert: Ein/Aus-Heizkörper aus",
       "room_now": "Aktueller Messwert: __value__",
       "room_display": "Nur anzeigen",
       "room_regulate": "Von ThermoPlan geregelt",
@@ -259,6 +284,19 @@
       "reg_on_fan": "lüftet",
       "reg_idle": "Standby",
       "badge_away": "Abwesend",
+      "presence_title": "Niemand zu Hause",
+      "presence_enable": "Diesen Zeitplan stoppen, wenn niemand zu Hause ist",
+      "presence_delay": "Stoppen nach",
+      "presence_now": "Sofort",
+      "presence_return": "Wenn jemand zurück ist",
+      "presence_resume": "Zeitplan fortsetzen",
+      "presence_keep_off": "Deaktiviert lassen",
+      "presence_resume_hint": "Der Zeitplan startet von selbst wieder, sobald jemand zurück ist.",
+      "presence_keep_off_hint": "Der Zeitplan wird deaktiviert: Schalte ihn selbst wieder ein (Schalter Aktiviert, Widget oder Flow-Karte).",
+      "presence_what_heating": "Während der Abwesenheit: Heizung aus (7 °C Frostschutz für Heizkörperventile).",
+      "presence_what_cooling": "Während der Abwesenheit: Klimaanlage aus.",
+      "presence_what_fan": "Während der Abwesenheit: Ventilatoren aus.",
+      "presence_hint": "Funktioniert auch, wenn die allgemeine Pause (Reiter Einstellungen) aus ist. Nutzt die Anwesenheit der Homey-Benutzer oder die Flow-Karte „Abwesend“.",
       "away_card": "🏠 Abwesend · pausiert",
       "status_away": "niemand zu Hause: pausiert",
       "window_title": "Offenes Fenster",

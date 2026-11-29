@@ -80,6 +80,15 @@
                 "nl": "Volledig handmatig",
                 "de": "Vollständig manuell"
               }
+            },
+            {
+              "id": "8",
+              "label": {
+                "en": "Disabled",
+                "fr": "Désactivé",
+                "nl": "Uitgeschakeld",
+                "de": "Deaktiviert"
+              }
             }
           ]
         }
@@ -137,6 +146,15 @@
                 "fr": "Entièrement manuel",
                 "nl": "Volledig handmatig",
                 "de": "Vollständig manuell"
+              }
+            },
+            {
+              "id": "8",
+              "label": {
+                "en": "Disabled",
+                "fr": "Désactivé",
+                "nl": "Uitgeschakeld",
+                "de": "Deaktiviert"
               }
             }
           ]

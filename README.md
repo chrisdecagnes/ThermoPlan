@@ -5,7 +5,7 @@
 ![Homey Pro 2023](https://img.shields.io/badge/Homey%20Pro-2023-E8590C)
 [![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue.svg)](LICENSE)
 
-Chauffage, climatisation et ventilation programmés pour Homey Pro : plages horaires, saisons (dates ou température extérieure), fenêtre ouverte, sonde de pièce, absence, widget de tableau de bord. Langues : français, anglais, néerlandais, allemand.
+Chauffage, climatisation et ventilation programmés et **pilotés directement** (sans Flow) pour Homey Pro : plages horaires, saisons (dates ou température extérieure), fenêtre ouverte, sonde de pièce, absence, widget de tableau de bord. Langues : français, anglais, néerlandais, allemand.
 
 <p align="center">
   <img src="docs/screenshots/apercu.png" width="220" alt="Aperçu">
@@ -17,6 +17,15 @@ Réécriture en JavaScript (SDK 3) de [homey-heating](https://github.com/mskg/ho
 traduite en français et étendue à la **climatisation** et aux **ventilateurs**.
 
 Logo : cycle des saisons (flèche chaude / flèche froide) autour d'un thermomètre — `assets/icon.svg` (monochrome, recoloré par Homey) ; images du store générées par `scripts/render-images.js`.
+
+## ThermoPlan et Heating Controller
+
+Lors de la certification, Athom a rapproché ThermoPlan de l'app **Heating Controller** (Bjørnar Almli). Les deux apps suivent des principes différents :
+
+- **Heating Controller** fournit des *signaux* de planning (Confort / ECO, prix de l'électricité, jours fériés, maison / absent, nuit) ; l'utilisateur crée les Flows qui règlent les températures.
+- **ThermoPlan** *pilote directement* les appareils des zones choisies, sans Flow : thermostats et têtes, **climatiseurs / pompes à chaleur** (mode froid, ventilation), **ventilateurs** (vitesses) et **radiateurs on/off**, avec **saisons** (dates ou température extérieure), régulation par sonde de pièce ou moyenne des zones, fenêtre ouverte, absence et gestion des conflits entre programmes.
+
+Détails et textes de la nouvelle soumission : [docs/RESOUMISSION-HOMEY.md](docs/RESOUMISSION-HOMEY.md).
 
 ## Fonctionnalités
 
@@ -41,7 +50,11 @@ Logo : cycle des saisons (flèche chaude / flèche froide) autour d'un thermomè
 - **Ventilation selon la température** (v2.9, `lib/room.js`) : un programme de ventilation avec une sonde de pièce en mode « Selon la température » ne tourne (à la vitesse de la plage) que lorsque la pièce dépasse *seuil + marge* (26 °C ± 0,5 par défaut, seuil de 15 à 40 °C) et s'arrête sous *seuil − marge*. Une plage à l'arrêt reste à l'arrêt. Déclencheur Flow « La température extérieure moyenne a changé » (jetons moyenne / précédente, arrondi 0,5 °C).
 - **Personne à la maison** (v2.8, `lib/presence.js`) : réglage global. Quand tous les utilisateurs Homey ayant la présence activée sont absents depuis *x* minutes (15 par défaut, 0 à 240), toutes les programmations de saison passent en pause : chauffage arrêté (hors-gel 7 °C pour les têtes sans arrêt) ou réduit (16 °C par défaut), climatisation et ventilation arrêtées. Reprise immédiate au retour de quelqu'un. Carte Flow « Absence : automatique / personne à la maison / quelqu'un est à la maison », condition « en pause », déclencheurs pause / reprise, notification (désactivable).
 - **Modes** (repris de l'original) : Automatique, Journée à la maison, Journée d'absence, Nuit, Vacances, Hors saison. Les trois premiers reviennent en Automatique à minuit.
-- **Thermostat virtuel** par programme de chauffage / climatisation : consigne manuelle jusqu'à minuit ou en permanence.
+- **Thermostat virtuel** par programme de chauffage / climatisation : consigne manuelle jusqu'à minuit ou en permanence, ou **Désactivé** (v2.14.1).
+- **Cartes Flow sur la température d'un programme** (v2.13) : déclencheur « La température de … a changé » et condition « … est au-dessus de … °C ».
+- **Arrêt d'un programme quand personne n'est à la maison** (v2.14) : option par programme, tout de suite ou après un délai, reprise ou désactivation au retour.
+- **Moyenne des sondes des zones** (v2.15) : la sonde de la pièce peut être la moyenne des sondes de température des zones du programme (sondes intégrées aux appareils pilotés écartées s'il y en a d'autres, choix manuel possible).
+- **Radiateurs on/off** (v2.16) : modules on/off déclarés « Radiateur » dans Homey, allumés / éteints par ThermoPlan d'après la sonde de la pièce ou la moyenne des zones (éteints sans mesure ou en hors-gel).
 - **Fuseau horaire** : le SDK 3 tourne en UTC, les programmes sont évalués dans le fuseau du Homey.
 - **Écritures minimales** : évaluation chaque minute, écriture uniquement quand l'état calculé d'un programme change, et seulement si la valeur de l'appareil diffère. Un réglage manuel fait sur un thermostat est conservé jusqu'au point de consigne suivant. 3 tentatives en cas d'échec.
 - **Sauvegarde/restauration** JSON, compatible avec les sauvegardes de l'application d'origine (programmes importés comme « chauffage »).

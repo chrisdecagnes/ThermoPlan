@@ -20,6 +20,7 @@
   const SEASON_SETTINGS = ['auto', 'outdoor', 'heating', 'cooling', 'off'];
   const OVERRIDE_KEYS = [['DayAtHome', 1], ['DayAway', 2], ['Sleep', 3], ['Holiday', 4], ['OutOfSeason', 5]];
   const ICON = { heating: '🔥', cooling: '❄️', fan: '🌀' };
+  const ZONES_SENSOR = 'zones'; // « Moyenne des sondes des zones du programme »
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, attrs = {}, children = []) => {
@@ -73,13 +74,20 @@
   }
 
   function errorMessage(e) {
-    return (e && (e.message || e.toString())) || 'Erreur';
+    return (e && (e.message || e.toString())) || __('settings.common.error');
   }
 
   function translatePage() {
     document.querySelectorAll('[data-i18n]').forEach((n) => {
       const v = __(n.getAttribute('data-i18n'));
       if (v && v !== n.getAttribute('data-i18n')) n.textContent = v;
+    });
+    // infobulles et libellés accessibles (boutons à icône, champs sans étiquette)
+    [['data-i18n-title', 'title'], ['data-i18n-aria', 'aria-label']].forEach(([attr, target]) => {
+      document.querySelectorAll(`[${attr}]`).forEach((n) => {
+        const v = __(n.getAttribute(attr));
+        if (v && v !== n.getAttribute(attr)) n.setAttribute(target, v);
+      });
     });
   }
 
@@ -109,7 +117,7 @@
   function supports(d, type) {
     if (type === 'fan') return d.fan;
     if (type === 'cooling') return d.ac || (d.thermostat && d.class !== 'heater');
-    return d.thermostat;
+    return d.thermostat || d.switchHeater; // radiateurs on/off : chauffage seulement
   }
 
   // ===================================================================== Onglets
@@ -269,7 +277,7 @@
       const type = d.fan ? 'fan' : (d.ac ? 'cooling' : 'heating');
       let value = '';
       if (d.thermostat) value = d.onoff === false ? __('settings.common.off') : `${d.targetTemperature != null ? fmtTemp(d.targetTemperature) : '–'}`;
-      else if (d.fan) value = d.onoff ? __('settings.common.on') : __('settings.common.off');
+      else if (d.fan || d.switchHeater) value = d.onoff ? __('settings.common.on') : __('settings.common.off');
       const measured = typeof d.temperature === 'number' ? `${fmtTemp(d.temperature)} · ` : '';
       devs.appendChild(el('div', { class: `item ${type}` }, [
         el('span', { class: `badge${d.available ? '' : ' off'}`, text: ICON[type] }),
@@ -559,6 +567,7 @@
     renderBase();
     renderSlots();
     renderWeek();
+    renderPresence();
     renderWindow();
     renderRoom();
     renderOverrides();
@@ -975,21 +984,126 @@
   }
 
   // ----------------------------------------------------------- Sonde de la pièce
+  /**
+   * Sondes retenues pour « Moyenne des sondes des zones du programme » (même règle
+   * que DeviceManager.zoneSensors côté application) : sondes principales des zones
+   * cochées et des zones des appareils choisis ; celles des appareils pilotés ne
+   * servent que s'il n'y en a pas d'autre.
+   */
+  function zoneCandidates() {
+    const p = state.plan;
+    const zones = new Set(p.zones || []);
+    (p.devices || []).forEach((id) => {
+      const d = state.devices.find((x) => x.id === id) || (state.sensors || []).find((x) => x.id === id);
+      if (d && d.zone) zones.add(d.zone);
+    });
+    const controlled = new Set(editedDevices().map((d) => d.id));
+    const all = (state.sensors || []).filter((s) => !String(s.id).includes(':') && zones.has(s.zone))
+      .map((s) => ({ ...s, own: controlled.has(s.id) }));
+    const others = all.filter((s) => !s.own);
+    return { all, auto: others.length ? others : all };
+  }
+
+  /** Sondes réellement utilisées : cochées à la main, sinon choix automatique. */
+  function zoneSensorsOfPlan() {
+    const picked = state.plan.room && Array.isArray(state.plan.room.zoneSensors) ? state.plan.room.zoneSensors : null;
+    if (!picked) return zoneCandidates().auto;
+    return picked.map((id) => (state.sensors || []).find((s) => s.id === id)).filter(Boolean);
+  }
+
+  /** Cases à cocher des sondes utilisées pour la moyenne des zones. */
+  function renderZoneSensorPicker() {
+    let box = $('r-zs');
+    if (!box) {
+      box = el('div', { id: 'r-zs', class: 'checks' });
+      $('r-now').after(box);
+    }
+    box.innerHTML = '';
+    const room = state.plan.room;
+    if (!room || room.sensor !== ZONES_SENSOR) {
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    const { all } = zoneCandidates();
+    const used = new Set(zoneSensorsOfPlan().map((s) => s.id));
+    const custom = Array.isArray(room.zoneSensors);
+    // sondes cochées à la main mais sorties des zones : restent visibles pour pouvoir les décocher
+    const list = [...all];
+    (room.zoneSensors || []).forEach((id) => {
+      if (list.some((s) => s.id === id)) return;
+      const s = (state.sensors || []).find((x) => x.id === id) || { id, name: `? (${String(id).slice(0, 8)})` };
+      list.push(s);
+    });
+    box.appendChild(el('label', { class: 'sub-title', text: __('settings.plan.room_zones_pick') }));
+    list.forEach((s) => {
+      const cb = el('input', { type: 'checkbox' });
+      cb.checked = used.has(s.id);
+      cb.addEventListener('change', () => {
+        const current = zoneSensorsOfPlan().map((x) => x.id).filter((id) => id !== s.id);
+        if (cb.checked) current.push(s.id);
+        room.zoneSensors = current;
+        markDirty();
+        renderRoom();
+      });
+      const extra = [s.zoneName, typeof s.temperature === 'number' ? fmtTemp(s.temperature) : '', s.own ? __('settings.plan.room_zones_own') : '']
+        .filter(Boolean).join(' · ');
+      box.appendChild(el('label', {}, [cb, s.name, el('span', { class: 'zone-hint', text: extra })]));
+    });
+    if (custom) {
+      box.appendChild(el('button', {
+        class: 'chip small',
+        text: __('settings.plan.room_zones_auto'),
+        onclick: () => { delete room.zoneSensors; markDirty(); renderRoom(); },
+      }));
+    }
+  }
+
   function renderRoom() {
     const p = state.plan;
     const sel = $('r-sensor');
     sel.innerHTML = '';
     sel.appendChild(el('option', { value: '', text: __('settings.plan.room_none') }));
+    sel.appendChild(el('option', { value: ZONES_SENSOR, text: `📍 ${__('settings.plan.room_zones')}` }));
     const list = [...(state.sensors || [])];
     const cur = p.room && p.room.sensor;
-    if (cur && !list.some((s) => s.id === cur)) list.push({ id: cur, name: `? (${cur.slice(0, 8)})` });
+    const byZones = cur === ZONES_SENSOR;
+    if (cur && !byZones && !list.some((s) => s.id === cur)) list.push({ id: cur, name: `? (${cur.slice(0, 8)})` });
     list.forEach((s) => {
       const extra = [s.zoneName, typeof s.temperature === 'number' ? fmtTemp(s.temperature) : ''].filter(Boolean).join(' · ');
       sel.appendChild(el('option', { value: s.id, text: extra ? `${s.name} (${extra})` : s.name }));
     });
     sel.value = cur || '';
-    const sensor = list.find((s) => s.id === cur);
-    $('r-now').textContent = sensor && typeof sensor.temperature === 'number' ? __('settings.plan.room_now', { value: fmtTemp(sensor.temperature) }) : '';
+    const now = $('r-now');
+    now.innerHTML = '';
+    if (byZones) {
+      const used = zoneSensorsOfPlan();
+      const temps = used.map((s) => s.temperature).filter((v) => typeof v === 'number');
+      const names = used.map((s) => (typeof s.temperature === 'number' ? `${s.name} ${fmtTemp(s.temperature)}` : s.name)).join(', ');
+      const custom = Array.isArray(p.room.zoneSensors);
+      let main;
+      if (!used.length) main = `⚠️ ${__(custom ? 'settings.plan.room_zones_none_checked' : 'settings.plan.room_zones_none')}`;
+      else if (!temps.length) main = __('settings.plan.room_zones_wait', { names });
+      else main = __('settings.plan.room_zones_now', { value: fmtTemp(Math.round((temps.reduce((a, b) => a + b, 0) / temps.length) * 10) / 10), names });
+      now.append(main, el('br'), el('small', { text: __(custom ? 'settings.plan.room_zones_custom_hint' : 'settings.plan.room_zones_hint') }));
+    } else {
+      const sensor = list.find((s) => s.id === cur);
+      now.textContent = sensor && typeof sensor.temperature === 'number' ? __('settings.plan.room_now', { value: fmtTemp(sensor.temperature) }) : '';
+    }
+    // radiateurs on/off sans sonde choisie : explication et moyenne des zones utilisée
+    if (!cur && p.type === 'heating' && editedDevices().some((d) => d.switchHeater)) {
+      const used = zoneCandidates().auto;
+      const temps = used.map((s) => s.temperature).filter((v) => typeof v === 'number');
+      if (!temps.length) {
+        now.textContent = `⚠️ ${__('settings.plan.room_switch_none')}`;
+      } else {
+        now.textContent = __('settings.plan.room_switch_info', {
+          value: fmtTemp(Math.round((temps.reduce((a, b) => a + b, 0) / temps.length) * 10) / 10),
+          names: used.map((s) => s.name).join(', '),
+        });
+      }
+    }
+    renderZoneSensorPicker();
     $('r-body').classList.toggle('hidden', !cur);
     if (!cur) return;
 
@@ -1049,10 +1163,15 @@
 
   /** Texte « pièce 19,6° · chauffe » pour l'état d'un programme. */
   function roomText(st, type) {
-    if (!st || !st.room || typeof st.room.temperature !== 'number') return '';
-    let s = __('settings.plan.room_status', { value: fmtTemp(Math.round(st.room.temperature * 10) / 10) });
-    if (st.room.regulation === 'on') s += ` · ${__(`settings.plan.reg_on_${type === 'cooling' || type === 'fan' ? type : 'heating'}`)}`;
-    if (st.room.regulation === 'idle') s += ` · ${__('settings.plan.reg_idle')}`;
+    if (!st) return '';
+    const sw = st.switches && st.switches.regulation;
+    if (sw === 'nodata') return `⚠️ ${__('settings.plan.reg_nodata')}`;
+    const temp = st.room && typeof st.room.temperature === 'number' ? st.room.temperature : (sw ? st.temperature : null);
+    if (typeof temp !== 'number') return '';
+    let s = __('settings.plan.room_status', { value: fmtTemp(Math.round(temp * 10) / 10) });
+    const reg = (st.room && st.room.regulation) || sw;
+    if (reg === 'on') s += ` · ${__(`settings.plan.reg_on_${type === 'cooling' || type === 'fan' ? type : 'heating'}`)}`;
+    if (reg === 'idle') s += ` · ${__('settings.plan.reg_idle')}`;
     return s;
   }
 
@@ -1068,6 +1187,50 @@
   function editedDevices() {
     const p = state.plan;
     return state.devices.filter((d) => supports(d, p.type) && ((p.devices || []).includes(d.id) || (p.zones || []).includes(d.zone)));
+  }
+
+  // ----------------------------------------------------------- Personne à la maison (option du programme)
+  function renderPresence() {
+    const p = state.plan;
+    const pr = p.presence || { enabled: false, delay: 0, resume: true };
+    $('pr-enabled').checked = pr.enabled === true;
+    $('pr-body').classList.toggle('hidden', !pr.enabled);
+    const users = (state.status && state.status.away && state.status.away.users) || [];
+    $('pr-hint').textContent = users.length
+      ? __('settings.plan.presence_hint')
+      : `${__('settings.plan.presence_hint')} ${__('settings.options.away_no_users')}`;
+    if (!pr.enabled) return;
+
+    const fmt = (m) => (m ? __('settings.plan.minutes', { m }) : __('settings.plan.presence_now'));
+    const box = $('pr-delay');
+    box.innerHTML = '';
+    const step = (d) => {
+      pr.delay = Math.min(240, Math.max(0, (Number(pr.delay) || 0) + d));
+      markDirty();
+      renderPresence();
+    };
+    box.appendChild(el('div', { class: 'stepper' }, [
+      el('button', { class: 'sbtn', text: '−', onclick: () => step(-5) }),
+      el('span', { class: 'sval', text: fmt(pr.delay) }),
+      el('button', { class: 'sbtn', text: '+', onclick: () => step(5) }),
+    ]));
+    const quick = el('div', { class: 'chips' });
+    [0, 5, 15, 30, 60].forEach((m) => quick.appendChild(el('button', {
+      class: `chip${pr.delay === m ? ' sel' : ''}`,
+      text: fmt(m),
+      onclick: () => { pr.delay = m; markDirty(); renderPresence(); },
+    })));
+    box.appendChild(quick);
+
+    const resume = $('pr-resume');
+    resume.innerHTML = '';
+    [[true, 'presence_resume'], [false, 'presence_keep_off']].forEach(([v, label]) => resume.appendChild(el('button', {
+      class: `chip${pr.resume === v ? ' sel' : ''}`,
+      text: __(`settings.plan.${label}`),
+      onclick: () => { pr.resume = v; markDirty(); renderPresence(); },
+    })));
+    $('pr-resume-hint').textContent = __(pr.resume ? 'settings.plan.presence_resume_hint' : 'settings.plan.presence_keep_off_hint');
+    $('pr-what').textContent = __(`settings.plan.presence_what_${p.type}`);
   }
 
   function renderWindow() {
@@ -1221,6 +1384,7 @@
         markDirty();
         updateCount();
         renderWindow();
+        renderRoom();
       });
       zbox.appendChild(el('label', {}, [cb, z.name, el('span', { class: 'zone-hint', text: `(${count})` })]));
     });
@@ -1238,8 +1402,10 @@
         markDirty();
         updateCount();
         renderWindow();
+        renderRoom();
       });
-      dbox.appendChild(el('label', {}, [cb, d.name, el('span', { class: 'zone-hint', text: d.zoneName || '' })]));
+      const hint = [d.zoneName, d.switchHeater ? __('settings.plan.switch_heater') : ''].filter(Boolean).join(' · ');
+      dbox.appendChild(el('label', {}, [cb, d.name, el('span', { class: 'zone-hint', text: hint })]));
     });
     updateCount();
   }
@@ -1522,11 +1688,21 @@
     ['p-enabled', 'p-off'].forEach((id) => $(id).addEventListener('change', markDirty));
     $('r-sensor').addEventListener('change', () => {
       const v = $('r-sensor').value;
-      state.plan.room = v ? { mode: 'display', hysteresis: 0.5, ...(state.plan.room || {}), sensor: v } : null;
+      // moyenne des zones : ThermoPlan régule par défaut (sinon cette option n'aurait pas d'effet sur le chauffage)
+      const defaults = { mode: v === ZONES_SENSOR ? 'regulate' : 'display', hysteresis: 0.5 };
+      const prev = state.plan.room || {};
+      state.plan.room = v ? {
+        ...defaults, ...prev, ...(prev.sensor ? {} : { mode: defaults.mode }), sensor: v,
+      } : null;
       markDirty();
       renderRoom();
     });
     $('a-enabled').addEventListener('change', () => { if (awayCfg) { awayCfg.enabled = $('a-enabled').checked; renderAway(); } });
+    $('pr-enabled').addEventListener('change', () => {
+      state.plan.presence = { delay: 0, resume: true, ...(state.plan.presence || {}), enabled: $('pr-enabled').checked };
+      markDirty();
+      renderPresence();
+    });
     $('w-enabled').addEventListener('change', () => {
       state.plan.window = { ...(state.plan.window || { delay: 60, sensors: [] }), enabled: $('w-enabled').checked };
       markDirty();

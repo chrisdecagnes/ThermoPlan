@@ -15,7 +15,8 @@
   "thermostat_mode": {
     "0": "Schema (automatisch)",
     "6": "Handmatig tot middernacht",
-    "7": "Volledig handmatig"
+    "7": "Volledig handmatig",
+    "8": "Uitgeschakeld"
   },
   "types": {
     "heating": "Verwarming",
@@ -29,7 +30,14 @@
     "outdoor": "Gemiddelde buitentemperatuur"
   },
   "errors": {
-    "plan_not_found": "Schema niet gevonden"
+    "plan_not_found": "Schema niet gevonden",
+    "no_temperature": "Geen temperatuur gemeten voor dit schema",
+    "invalid_plan": "Ongeldig schema",
+    "invalid_value": "Ongeldige waarde",
+    "unknown_mode": "Onbekende modus: __value__",
+    "unknown_season": "Onbekend seizoen: __value__",
+    "unknown_value": "Onbekende waarde: __value__",
+    "device_unavailable": "apparaat niet beschikbaar"
   },
   "device": {
     "pair": "Schema __name__",
@@ -45,7 +53,8 @@
     "away_on": "🏠 Niemand thuis: schema's gepauzeerd",
     "away_off": "🏠 Weer thuis: schema's hervat",
     "window_open": "🪟 Raam open: „__names__” gestopt (__plan__)",
-    "window_closed": "🪟 Raam dicht: „__names__” volgt weer het schema (__plan__)"
+    "window_closed": "🪟 Raam dicht: „__names__” volgt weer het schema (__plan__)",
+    "plan_away_disabled": "🏠 Niemand thuis: schema „__plan__” uitgeschakeld"
   },
   "widget": {
     "season": "Seizoen: __season__",
@@ -82,7 +91,8 @@
       "save": "Opslaan",
       "delete": "Verwijderen",
       "off": "Uit",
-      "on": "Aan"
+      "on": "Aan",
+      "error": "Fout"
     },
     "season_short": {
       "auto": "Datums",
@@ -239,7 +249,22 @@
       "ac_fan_quiet": "Stil",
       "room_title": "Kamersensor",
       "room_sensor": "Sensor",
-      "room_none": "— Geen: eigen temperatuur van de apparaten —",
+      "room_none": "— Geen: elk apparaat regelt met zijn eigen sensor —",
+      "room_zones": "Gemiddelde van de sensoren in de zones van het schema",
+      "room_zones_short": "Gemiddelde van de zones",
+      "room_zones_now": "Huidig gemiddelde: __value__ (__names__)",
+      "room_zones_wait": "Gebruikte sensoren: __names__ (nog geen meting)",
+      "room_zones_none": "Geen temperatuursensor in de zones van dit schema: vink de kamer(s) aan bij „Zones en apparaten”.",
+      "room_zones_hint": "Temperatuursensoren in de aangevinkte zones (en in de zones van de gekozen apparaten). Sensoren in de radiatoren, radiatorkranen of airco's van het schema worden alleen gebruikt als er geen andere sensor is.",
+      "room_zones_pick": "Sensoren gebruikt voor het gemiddelde",
+      "room_zones_own": "ingebouwd in een aangestuurd apparaat",
+      "room_zones_auto": "↺ Automatische keuze",
+      "room_zones_custom_hint": "Handmatige keuze: alleen de aangevinkte sensoren tellen. Een sensor die later in de kamer komt, wordt pas gebruikt als je hem aanvinkt.",
+      "room_zones_none_checked": "Geen sensor aangevinkt: het schema loopt zonder regeling door ThermoPlan.",
+      "room_switch_info": "Aan/uit-radiatoren: ThermoPlan zet ze aan onder „doeltemperatuur − marge” en uit boven „doeltemperatuur + marge” op basis van het gemiddelde van de sensoren in de zones (__value__: __names__). Kies hierboven een sensor om een andere te gebruiken.",
+      "room_switch_none": "Aan/uit-radiatoren: geen temperatuursensor in de zones van dit schema, ze blijven uit. Kies hierboven een sensor of vink de kamer aan waar een sensor is.",
+      "switch_heater": "aan/uit-radiator",
+      "reg_nodata": "geen meting: aan/uit-radiatoren uit",
       "room_now": "Huidige meting: __value__",
       "room_display": "Alleen weergeven",
       "room_regulate": "Geregeld door ThermoPlan",
@@ -259,6 +284,19 @@
       "reg_on_fan": "ventileert",
       "reg_idle": "stand-by",
       "badge_away": "Afwezig",
+      "presence_title": "Niemand thuis",
+      "presence_enable": "Dit schema stoppen als niemand thuis is",
+      "presence_delay": "Stoppen na",
+      "presence_now": "Meteen",
+      "presence_return": "Als iemand terug is",
+      "presence_resume": "Schema hervatten",
+      "presence_keep_off": "Uitgeschakeld laten",
+      "presence_resume_hint": "Het schema start vanzelf weer zodra iemand terug is.",
+      "presence_keep_off_hint": "Het schema wordt uitgeschakeld: zet het zelf weer aan (schakelaar Ingeschakeld, widget of Flow-kaart).",
+      "presence_what_heating": "Tijdens afwezigheid: verwarming uit (7 °C vorstbeveiliging voor radiatorkranen).",
+      "presence_what_cooling": "Tijdens afwezigheid: airco uit.",
+      "presence_what_fan": "Tijdens afwezigheid: ventilatie uit.",
+      "presence_hint": "Werkt ook als de algemene pauze (tabblad Instellingen) uit staat. Gebruikt de aanwezigheid van Homey-gebruikers of de Flow-kaart „Afwezig”.",
       "away_card": "🏠 Afwezig · gepauzeerd",
       "status_away": "niemand thuis: gepauzeerd",
       "window_title": "Open raam",

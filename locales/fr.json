@@ -15,7 +15,8 @@
   "thermostat_mode": {
     "0": "Programme (automatique)",
     "6": "Manuel jusqu’à minuit",
-    "7": "Entièrement manuel"
+    "7": "Entièrement manuel",
+    "8": "Désactivé"
   },
   "types": {
     "heating": "Chauffage",
@@ -29,7 +30,14 @@
     "outdoor": "Température extérieure moyenne"
   },
   "errors": {
-    "plan_not_found": "Programme introuvable"
+    "plan_not_found": "Programme introuvable",
+    "no_temperature": "Aucune température mesurée pour ce programme",
+    "invalid_plan": "Programme invalide",
+    "invalid_value": "Valeur invalide",
+    "unknown_mode": "Mode inconnu : __value__",
+    "unknown_season": "Saison inconnue : __value__",
+    "unknown_value": "Valeur inconnue : __value__",
+    "device_unavailable": "appareil indisponible"
   },
   "device": {
     "pair": "Programme __name__",
@@ -45,7 +53,8 @@
     "away_on": "🏠 Personne à la maison : programmations en pause",
     "away_off": "🏠 Retour à la maison : programmations reprises",
     "window_open": "🪟 Fenêtre ouverte : « __names__ » coupé (__plan__)",
-    "window_closed": "🪟 Fenêtre fermée : « __names__ » reprend le programme (__plan__)"
+    "window_closed": "🪟 Fenêtre fermée : « __names__ » reprend le programme (__plan__)",
+    "plan_away_disabled": "🏠 Personne à la maison : programme « __plan__ » désactivé"
   },
   "widget": {
     "season": "Saison : __season__",
@@ -82,7 +91,8 @@
       "save": "Enregistrer",
       "delete": "Supprimer",
       "off": "Arrêt",
-      "on": "Marche"
+      "on": "Marche",
+      "error": "Erreur"
     },
     "season_short": {
       "auto": "Dates",
@@ -239,7 +249,22 @@
       "ac_fan_quiet": "Silence",
       "room_title": "Sonde de la pièce",
       "room_sensor": "Sonde",
-      "room_none": "— Aucune : température des appareils —",
+      "room_none": "— Aucune : chaque appareil régule avec sa propre sonde —",
+      "room_zones": "Moyenne des sondes des zones du programme",
+      "room_zones_short": "Moyenne des zones",
+      "room_zones_now": "Moyenne actuelle : __value__ (__names__)",
+      "room_zones_wait": "Sondes retenues : __names__ (pas encore de mesure)",
+      "room_zones_none": "Aucune sonde de température dans les zones de ce programme : cochez la ou les pièces dans « Zones et appareils ».",
+      "room_zones_hint": "Sondes de température des zones cochées (et des zones des appareils choisis). Les sondes intégrées aux radiateurs, têtes ou clims du programme ne servent que s’il n’y a aucune autre sonde.",
+      "room_zones_pick": "Sondes utilisées pour la moyenne",
+      "room_zones_own": "sonde de l’appareil piloté",
+      "room_zones_auto": "↺ Choix automatique",
+      "room_zones_custom_hint": "Choix manuel : seules les sondes cochées comptent. Une sonde ajoutée plus tard dans la pièce ne sera pas prise tant que vous ne la cochez pas.",
+      "room_zones_none_checked": "Aucune sonde cochée : le programme s’applique sans régulation par ThermoPlan.",
+      "room_switch_info": "Radiateurs on/off : ThermoPlan les allume sous « consigne − marge » et les éteint au-dessus de « consigne + marge » d’après la moyenne des sondes des zones (__value__ : __names__). Choisissez une sonde ci-dessus pour en utiliser une autre.",
+      "room_switch_none": "Radiateurs on/off : aucune sonde de température dans les zones de ce programme, ils resteront éteints. Choisissez une sonde ci-dessus, ou cochez la pièce où se trouve une sonde.",
+      "switch_heater": "radiateur on/off",
+      "reg_nodata": "pas de mesure : radiateurs on/off éteints",
       "room_now": "Mesure actuelle : __value__",
       "room_display": "Affichage seulement",
       "room_regulate": "Régulation par ThermoPlan",
@@ -259,6 +284,19 @@
       "reg_on_fan": "ventile",
       "reg_idle": "en attente",
       "badge_away": "Absence",
+      "presence_title": "Personne à la maison",
+      "presence_enable": "Arrêter ce programme quand personne n’est à la maison",
+      "presence_delay": "Arrêt au bout de",
+      "presence_now": "Tout de suite",
+      "presence_return": "Au retour de quelqu’un",
+      "presence_resume": "Reprendre le programme",
+      "presence_keep_off": "Laisser désactivé",
+      "presence_resume_hint": "Le programme repart tout seul dès que quelqu’un rentre.",
+      "presence_keep_off_hint": "Le programme est désactivé : réactivez-le à la main (interrupteur Actif, widget ou carte Flow).",
+      "presence_what_heating": "Pendant l’absence : chauffage arrêté (hors-gel 7 °C pour les têtes thermostatiques).",
+      "presence_what_cooling": "Pendant l’absence : climatisation arrêtée.",
+      "presence_what_fan": "Pendant l’absence : ventilation arrêtée.",
+      "presence_hint": "Fonctionne même si la pause générale (onglet Réglages) est désactivée. Présence des utilisateurs Homey ou carte Flow « Absence ».",
       "away_card": "🏠 Absence · en pause",
       "status_away": "personne à la maison : en pause",
       "window_title": "Fenêtre ouverte",

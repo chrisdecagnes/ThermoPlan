@@ -66,10 +66,10 @@
       <div class="card head">
         <div class="head-row">
           <span id="p-icon" class="badge heating">🔥</span>
-          <input id="p-name" class="title-input" type="text" maxlength="80" aria-label="Nom">
+          <input id="p-name" class="title-input" type="text" maxlength="80" aria-label="Name" data-i18n-aria="settings.plan.name">
           <label class="toggle"><input id="p-enabled" type="checkbox" class="switch"><span data-i18n="settings.plan.enabled">Actif</span></label>
-          <button id="plan-save" class="icon-btn primary" title="Enregistrer">💾</button>
-          <button id="plan-delete" class="icon-btn" title="Supprimer">🗑️</button>
+          <button id="plan-save" class="icon-btn primary" title="Save" data-i18n-title="settings.common.save">💾</button>
+          <button id="plan-delete" class="icon-btn" title="Delete" data-i18n-title="settings.common.delete">🗑️</button>
         </div>
         <div class="status-row"><span id="p-badge" class="pill"></span><span id="p-status" class="muted"></span></div>
         <div class="test-row">
@@ -109,6 +109,28 @@
       <!-- Plages -->
       <div id="slots"></div>
       <button id="slot-add" class="btn btn-light wide" data-i18n="settings.plan.add_slot">+ Ajouter une plage</button>
+
+      <!-- Personne à la maison (option du programme) -->
+      <div class="card" id="presence-card">
+        <div class="card-title">🏠 <span data-i18n="settings.plan.presence_title">Personne à la maison</span></div>
+        <div class="row">
+          <label for="pr-enabled" data-i18n="settings.plan.presence_enable">Arrêter ce programme quand personne n’est à la maison</label>
+          <input id="pr-enabled" type="checkbox" class="switch">
+        </div>
+        <div id="pr-body">
+          <div class="row column">
+            <label data-i18n="settings.plan.presence_delay">Arrêt au bout de</label>
+            <div id="pr-delay"></div>
+          </div>
+          <div class="row column">
+            <label data-i18n="settings.plan.presence_return">Au retour de quelqu’un</label>
+            <div class="chips" id="pr-resume"></div>
+            <p class="muted" id="pr-resume-hint"></p>
+          </div>
+          <p class="muted" id="pr-what"></p>
+        </div>
+        <p class="muted" id="pr-hint"></p>
+      </div>
 
       <!-- Fenêtre ouverte -->
       <div class="card" id="window-card">

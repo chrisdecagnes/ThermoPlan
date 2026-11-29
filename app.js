@@ -94,7 +94,7 @@ class ThermoPlanApp extends Homey.App {
         this.homey.api.realtime('thermoplan.state', { at: Date.now() });
       } catch (e) { /* aucune page ouverte */ }
     };
-    ['applied', 'mode', 'season', 'thermostat', 'window'].forEach((ev) => this.controller.on(ev, push));
+    ['applied', 'mode', 'season', 'thermostat', 'window', 'plan_disabled'].forEach((ev) => this.controller.on(ev, push));
     this.repository.on('changed', push);
   }
 
@@ -232,6 +232,22 @@ class ThermoPlanApp extends Homey.App {
     const planEnabled = flow.getConditionCard('plan_enabled');
     planEnabled.registerArgumentAutocompleteListener('plan', async (q) => this.planAutocomplete(q));
     planEnabled.registerRunListener(async ({ plan }) => this.resolvePlan(plan).enabled === true);
+
+    // --- Température d'un programme (sonde de la pièce ou moyenne de ses appareils)
+    const tempAbove = flow.getConditionCard('plan_temperature_above');
+    tempAbove.registerArgumentAutocompleteListener('plan', async (q) => this.planAutocomplete(q));
+    tempAbove.registerRunListener(async ({ plan, temperature }) => {
+      const value = c.planTemperature(this.resolvePlan(plan));
+      if (typeof value !== 'number') throw new Error(this.homey.__('errors.no_temperature'));
+      return value > Number(temperature);
+    });
+    const tempChanged = flow.getTriggerCard('plan_temperature_changed');
+    tempChanged.registerArgumentAutocompleteListener('plan', async (q) => this.planAutocomplete(q));
+    tempChanged.registerRunListener(async ({ plan }, state) => !!plan && (plan.id === state.planId
+      || (!this.repository.find(plan.id) && plan.name === state.name)));
+    c.on('plan_temperature', (e) => tempChanged
+      .trigger({ temperature: e.temperature, previous: e.previous, plan_name: e.name }, e)
+      .catch(this.error));
   }
 
   // ---------------------------------------------------------------------------
@@ -264,7 +280,17 @@ class ThermoPlanApp extends Homey.App {
     const plan = { ...body, id };
     // un plan désactivé repasse en automatique (sortie du mode « entièrement manuel »)
     if (plan.enabled === false) plan.thermostatMode = 0;
-    return this.repository.upsert(plan);
+    return this.translated(() => this.repository.upsert(plan));
+  }
+
+  /** Erreurs de validation des programmes, renvoyées dans la langue de Homey. */
+  translated(fn) {
+    try {
+      return fn();
+    } catch (e) {
+      if (e && e.code) throw new Error(this.homey.__(`errors.${e.code}`));
+      throw e;
+    }
   }
 
   apiDeletePlan(id) {
@@ -272,7 +298,7 @@ class ThermoPlanApp extends Homey.App {
   }
 
   apiReplacePlans(list) {
-    this.repository.replaceAll(list);
+    this.translated(() => this.repository.replaceAll(list));
     return this.repository.getAll();
   }
 
@@ -282,7 +308,7 @@ class ThermoPlanApp extends Homey.App {
   }
 
   async apiSetSeason(season) {
-    if (!Object.values(SeasonSetting).includes(season)) throw new Error('season');
+    if (!Object.values(SeasonSetting).includes(season)) throw new Error(this.homey.__('errors.unknown_season', { value: season }));
     await this.controller.setSeason(season);
     return this.controller.state();
   }
@@ -290,7 +316,7 @@ class ThermoPlanApp extends Homey.App {
   /** Test immédiat depuis l'éditeur (programme éventuellement non enregistré). */
   async apiTestPlan(id, body) {
     const saved = this.repository.find(id) || {};
-    const plan = normalizePlan({ ...saved, ...((body && body.plan) || {}), id });
+    const plan = this.translated(() => normalizePlan({ ...saved, ...((body && body.plan) || {}), id }));
     return this.controller.testPlan(plan, body && body.value);
   }
 
