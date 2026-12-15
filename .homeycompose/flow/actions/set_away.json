@@ -1,15 +1,15 @@
 {
   "title": {
     "en": "Set the away mode",
-    "fr": "Régler l’absence",
+    "fr": "Régler le mode absence",
     "nl": "Afwezigheidsmodus instellen",
     "de": "Abwesenheitsmodus einstellen"
   },
   "titleFormatted": {
-    "en": "Away mode: [[state]]",
-    "fr": "Absence : [[state]]",
-    "nl": "Afwezigheidsmodus: [[state]]",
-    "de": "Abwesenheitsmodus: [[state]]"
+    "en": "Set away mode to [[state]]",
+    "fr": "Régler le mode absence sur [[state]]",
+    "nl": "Zet de afwezigheidsmodus op [[state]]",
+    "de": "Abwesenheitsmodus auf [[state]] setzen"
   },
   "hint": {
     "en": "Nobody home pauses every schedule. “Automatic” follows the presence of Homey users.",

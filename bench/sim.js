@@ -53,9 +53,11 @@ function demoDevices() {
       class: 'airconditioning',
       zone: 'salon',
       capabilities: ['measure_temperature.outdoorTemperature', 'fan_mode.mode', 'fan_mode.speed',
-        'target_temperature', 'measure_temperature', 'onoff', 'thermostat_mode'],
+        'target_temperature', 'measure_temperature', 'onoff', 'thermostat_mode', 'fan_mode.powerful', 'meter_power'],
       obj: {
         'measure_temperature.outdoorTemperature': { value: 9.5, title: 'outdoor temperature' },
+        'fan_mode.powerful': { value: 'off', values: [{ id: 'on' }, { id: 'off' }] },
+        meter_power: { value: 1129.6 },
         'fan_mode.mode': { value: 'auto', values: [{ id: 'auto' }, { id: 'quiet' }, { id: 'manual' }] },
         'fan_mode.speed': { value: '3', values: ['1', '2', '3', '4', '5'].map((x) => ({ id: x })) },
         target_temperature: { value: 22, min: 10, max: 32 }, // jamais une consigne des programmes : écriture garantie quel que soit le jour
@@ -66,6 +68,13 @@ function demoDevices() {
           values: ['fanonly', 'heating', 'cooling', 'auto', 'dry'].map((x) => ({ id: x })),
         },
       },
+    }),
+    makeDevice('presence-salon', {
+      name: 'Détecteur salon',
+      class: 'sensor',
+      zone: 'salon',
+      capabilities: ['alarm_presence'],
+      obj: { alarm_presence: { value: false } },
     }),
     makeDevice('radiateur', {
       name: 'Tête thermostatique chambre',
@@ -102,6 +111,22 @@ function demoDevices() {
       capabilities: ['alarm_contact'],
       obj: { alarm_contact: { value: false } },
     }),
+    // 3.1.0 : habitants UserPlan et saison SeasonPlan
+    makeDevice('up-christophe', {
+      name: 'Christophe', class: 'other', zone: 'maison',
+      capabilities: ['userplan_telework', 'userplan_present', 'userplan_asleep', 'userplan_holiday'],
+      obj: { userplan_telework: { value: false }, userplan_present: { value: true }, userplan_asleep: { value: false }, userplan_holiday: { value: false } },
+    }),
+    makeDevice('up-corinne', {
+      name: 'Corinne', class: 'other', zone: 'maison',
+      capabilities: ['userplan_telework', 'userplan_present', 'userplan_asleep', 'userplan_holiday'],
+      obj: { userplan_telework: { value: false }, userplan_present: { value: false }, userplan_asleep: { value: false }, userplan_holiday: { value: false } },
+    }),
+    makeDevice('sp-saison', {
+      name: 'Saison', class: 'other', zone: 'maison',
+      capabilities: ['seasonplan_season', 'seasonplan_heatwave'],
+      obj: { seasonplan_season: { value: 'winter' }, seasonplan_heatwave: { value: false } },
+    }),
   ];
 }
 
@@ -136,6 +161,19 @@ function mockApi(devices) {
       },
     },
     zones: { ...zon, getZones: async () => ZONES },
+    // 2.16.3 : un ancien Flow qui éteint la clim (avertissement « Flows en conflit »)
+    flow: {
+      ...ee(),
+      getFlows: async () => ({}),
+      getAdvancedFlows: async () => ({
+        'f-demo': {
+          id: 'f-demo',
+          name: 'clim-salon (été)',
+          enabled: true,
+          cards: { c1: { type: 'action', id: 'homey:device:daikin:off' }, c2: { type: 'action', id: 'homey:device:daikin:target_temperature_set' } },
+        },
+      }),
+    },
     users: {
       ...usr,
       getUsers: async () => ({
@@ -241,6 +279,8 @@ function demoPlans() {
   return [
     {
       id: 'p-salon', name: 'Salon', type: 'heating', enabled: true, devices: ['daikin'], zones: [],
+      preheat: { enabled: true, max: 90 }, boost: { enabled: true, threshold: 2 }, manual: 'respect',
+      vacancy: { enabled: true, delay: 30, reduction: 2 },
       slots: [
         { days: all, start: '06:30', end: '08:30', value: { targetTemperature: 20.5 } },
         { days: all, start: '17:00', end: '22:30', value: { targetTemperature: 21 } },
@@ -255,6 +295,12 @@ function demoPlans() {
       window: { enabled: true, delay: 60, sensors: [], value: { targetTemperature: 7 } },
     },
     {
+      id: 'p-bureau', name: 'Bureau télétravail', type: 'heating', enabled: true, devices: [], zones: ['bureau'],
+      slots: [{ days: every, start: '08:00', end: '18:00', value: { targetTemperature: 20 } }],
+      base: { targetTemperature: 17 },
+      occupants: { enabled: true, users: ['up-christophe'], state: 'telework', match: 'any', value: { targetTemperature: 16 } },
+    },
+    {
       id: 'p-clim', name: 'Clim été', type: 'cooling', enabled: true, devices: ['daikin'], zones: [],
       slots: [{ days: every, start: '13:00', end: '22:00', value: { targetTemperature: 25, fan: 'auto' } }],
       base: { off: true },
@@ -265,6 +311,7 @@ function demoPlans() {
       slots: [{ days: all, start: '09:00', end: '18:00', value: { fanSpeed: 0.6 } }],
       base: { fanSpeed: 0 },
       room: { sensor: 'sonde-bureau', mode: 'regulate', hysteresis: 0.5, threshold: 26 },
+      heat: 'only',
     },
   ];
 }

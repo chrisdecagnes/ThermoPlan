@@ -45,7 +45,7 @@ async function checkLang(browser, lang, problems) {
     await page.waitForFunction(() => window.__benchReady === true, null, { timeout: 15000 });
     await page.waitForTimeout(400);
     await page.screenshot({ path: shot('1-apercu'), fullPage: true });
-    const steps = [['plans', '2-programmes'], ['options', '4-reglages']];
+    const steps = [['plans', '2-programmes'], ['options', '4-reglages'], ['journal', '6-journal']];
     for (const [tab, name] of steps) {
       await page.click(`.tab[data-tab="${tab}"]`);
       await page.waitForTimeout(300);

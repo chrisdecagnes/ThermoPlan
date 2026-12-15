@@ -9,7 +9,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = os.path.join(ROOT, '.homeycompose')
-VERSION = '2.16.1'
+VERSION = '3.1.2'
 
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'i18n-nl-de.json'), encoding='utf-8') as _f:
@@ -50,6 +50,7 @@ SEASONS_SET = [
     ('heating', t('Winter (heating)', 'Hiver (chauffage)')),
     ('cooling', t('Summer (cooling & fans)', 'Été (climatisation et ventilation)')),
     ('off', t('Mid-season (nothing controlled)', 'Mi-saison (aucun pilotage)')),
+    ('seasonplan', t('From the SeasonPlan app', 'Selon l’application SeasonPlan')),
 ]
 SEASONS = [
     ('heating', t('Winter (heating)', 'Hiver (chauffage)')),
@@ -114,12 +115,16 @@ app = {
         'putPlan': {'method': 'PUT', 'path': '/plans/:id'},
         'deletePlan': {'method': 'DELETE', 'path': '/plans/:id'},
         'putPlans': {'method': 'PUT', 'path': '/plans'},
+        'addPlans': {'method': 'POST', 'path': '/plans/import'},
         'testPlan': {'method': 'POST', 'path': '/plans/:id/test'},
         'applyPlan': {'method': 'POST', 'path': '/plans/:id/apply'},
         'putMode': {'method': 'PUT', 'path': '/mode'},
         'putSeason': {'method': 'PUT', 'path': '/season'},
         'applyAll': {'method': 'POST', 'path': '/apply'},
         'getDevices': {'method': 'GET', 'path': '/devices'},
+        'getJournal': {'method': 'GET', 'path': '/journal'},
+        'clearJournal': {'method': 'DELETE', 'path': '/journal'},
+        'getFlows': {'method': 'GET', 'path': '/flows'},
     },
 }
 write('.homeycompose/app.json', app)
@@ -164,8 +169,8 @@ write('.homeycompose/flow/actions/set_plan_state.json', {
 })
 
 write('.homeycompose/flow/actions/set_away.json', {
-    'title': t('Set the away mode', 'Régler l’absence'),
-    'titleFormatted': t('Away mode: [[state]]', 'Absence : [[state]]'),
+    'title': t('Set the away mode', 'Régler le mode absence'),
+    'titleFormatted': t('Set away mode to [[state]]', 'Régler le mode absence sur [[state]]'),
     'hint': t('Nobody home pauses every schedule. “Automatic” follows the presence of Homey users.',
               'Personne à la maison met toutes les programmations en pause. « Automatique » suit la présence des utilisateurs Homey.'),
     'args': [{'type': 'dropdown', 'name': 'state', 'title': t('State', 'État'), 'values': values([
@@ -177,10 +182,14 @@ write('.homeycompose/flow/actions/set_away.json', {
 
 # ---------------------------------------------------------------- Triggers
 write('.homeycompose/flow/triggers/away_started.json', {
-    'title': t('Schedules were paused (nobody home)', 'Les programmations sont en pause (personne à la maison)'),
+    'title': t('Away mode started', 'Le mode absence a commencé'),
+    'hint': t('Nobody is home any more: every schedule is paused.',
+              'Plus personne n’est à la maison : toutes les programmations sont mises en pause.'),
 })
 write('.homeycompose/flow/triggers/away_ended.json', {
-    'title': t('Schedules resumed (someone is home)', 'Les programmations ont repris (retour à la maison)'),
+    'title': t('Away mode ended', 'Le mode absence est terminé'),
+    'hint': t('Someone is home again: the schedules resume.',
+              'Quelqu’un est de retour à la maison : les programmations reprennent.'),
 })
 write('.homeycompose/flow/triggers/mode_changed.json', {
     'title': t('The mode changed', 'Le mode a changé'),
@@ -226,7 +235,7 @@ write('.homeycompose/flow/conditions/plan_temperature_above.json', {
                         'placeholder': '20', 'min': -20, 'max': 50, 'step': 0.5}],
 })
 write('.homeycompose/flow/conditions/mode_is.json', {
-    'title': t('The mode is !{{|not}}...', 'Le mode !{{est|n’est pas}}...'),
+    'title': t('The mode !{{is|is not}}...', 'Le mode !{{est|n’est pas}}...'),
     'titleFormatted': t('The mode !{{is|is not}} [[mode]]', 'Le mode !{{est|n’est pas}} [[mode]]'),
     'args': [{'type': 'dropdown', 'name': 'mode', 'title': t('Mode', 'Mode'), 'values': values(MODES)}],
 })
@@ -236,7 +245,9 @@ write('.homeycompose/flow/conditions/season_is.json', {
     'args': [{'type': 'dropdown', 'name': 'season', 'title': t('Season', 'Saison'), 'values': values(SEASONS)}],
 })
 write('.homeycompose/flow/conditions/away_active.json', {
-    'title': t('Schedules !{{are|are not}} paused (nobody home)', 'Les programmations !{{sont|ne sont pas}} en pause (absence)'),
+    'title': t('Away mode !{{is|is not}} active', 'Le mode absence !{{est|n’est pas}} actif'),
+    'hint': t('While away mode is active, every schedule is paused.',
+              'Tant que le mode absence est actif, toutes les programmations sont en pause.'),
 })
 write('.homeycompose/flow/conditions/plan_enabled.json', {
     'title': t('A schedule !{{is|is not}} enabled', 'Un programme !{{est|n’est pas}} activé'),
@@ -248,8 +259,10 @@ write('.homeycompose/flow/conditions/plan_enabled.json', {
 write('drivers/virtual-thermostat/driver.compose.json', {
     'name': t('Virtual thermostat', 'Thermostat virtuel'),
     'class': 'thermostat',
-    'capabilities': ['target_temperature', 'measure_temperature', 'thermostat_override'],
+    # onoff = programme actif / désactivé : grise la tuile de l'appareil quand le programme est désactivé
+    'capabilities': ['onoff', 'target_temperature', 'measure_temperature', 'thermostat_override'],
     'capabilitiesOptions': {
+        'onoff': {'title': t('Schedule enabled', 'Programme actif')},
         'target_temperature': {'min': 4, 'max': 35, 'step': 0.5},
     },
     'platforms': ['local'],

@@ -7,11 +7,20 @@
   },
   "class": "thermostat",
   "capabilities": [
+    "onoff",
     "target_temperature",
     "measure_temperature",
     "thermostat_override"
   ],
   "capabilitiesOptions": {
+    "onoff": {
+      "title": {
+        "en": "Schedule enabled",
+        "fr": "Programme actif",
+        "nl": "Schema actief",
+        "de": "Zeitplan aktiv"
+      }
+    },
     "target_temperature": {
       "min": 4,
       "max": 35,

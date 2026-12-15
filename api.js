@@ -33,6 +33,10 @@ module.exports = {
     return homey.app.apiDeletePlan(params.id);
   },
 
+  async addPlans({ homey, body }) {
+    return homey.app.apiAddPlans(body);
+  },
+
   async putPlans({ homey, body }) {
     return homey.app.apiReplacePlans(body);
   },
@@ -55,6 +59,18 @@ module.exports = {
 
   async applyAll({ homey }) {
     return homey.app.apiApplyAll();
+  },
+
+  async getJournal({ homey, query }) {
+    return homey.app.apiJournal(query);
+  },
+
+  async clearJournal({ homey }) {
+    return homey.app.apiClearJournal();
+  },
+
+  async getFlows({ homey, query }) {
+    return homey.app.apiFlows(query && query.refresh === '1');
   },
 
   async getDevices({ homey, query }) {

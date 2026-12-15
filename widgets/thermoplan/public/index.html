@@ -253,7 +253,9 @@
           if (!p.enabled) sub = t('disabled');
           else if (p.away) sub = H.__('settings.plan.away_card');
           else if (p.windowStopped && p.windowStopped.length) sub = (H.__('settings.plan.window_stopped') || '').split('__names__').join(p.windowStopped.join(', '));
+          else if (!p.inSeason && p.outOfHeat) sub = H.__(p.heat === 'only' ? 'settings.plan.heat_waiting' : 'settings.plan.heat_suspended');
           else if (!p.inSeason) sub = t('out_of_season');
+          else if (p.occupants) sub = (H.__('settings.occupants.card') || '').split('__value__').join(actionText(p.action));
           else if (p.manual) sub = t('manual');
           else {
             const cur = p.today.find((r) => r.start <= d.localMinutes && d.localMinutes < r.end);

@@ -235,3 +235,36 @@ html, body { margin: 0 !important; padding: 0 !important; background: var(--bg) 
 #tp .legend .lg i { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--type); }
 #tp .legend .lg.set i { border-top: 2px dashed var(--text); opacity: .7; }
 #tp .legend .lg.out i { border-top: 2px solid var(--muted); }
+
+/* 2.16.3 : Flows en conflit, journal d'activité */
+#tp .warn-banner { background: var(--soft); border-left: 4px solid var(--warn); }
+#tp .flow-item .sub { white-space: normal; }
+#tp .journal .jday { margin: 14px 0 6px; font-weight: 700; font-size: 13px; color: var(--muted); }
+#tp .journal .jday::first-letter { text-transform: uppercase; }
+#tp #tab-journal .row select { width: 100%; max-width: none; flex: 1; }
+#tp .warn-banner { cursor: pointer; }
+#tp .journal .jrow { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+#tp .journal .jrow .jt { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 44px; }
+#tp .journal .jrow .ji { width: 20px; text-align: center; }
+#tp .journal .jrow .jx { flex: 1; min-width: 0; }
+#tp .journal .jrow .jr { display: block; color: var(--muted); font-size: 12px; }
+#tp .journal .jrow.alert .jx { color: var(--warn); font-weight: 600; }
+
+/* 3.0.0 : boutons longs sur deux lignes (écrans étroits), ligne de consommation */
+#tp .chips .chip { white-space: normal; max-width: 100%; text-align: center; line-height: 1.25; }
+#tp .pcard .sub.energy { color: var(--muted); }
+
+/* 3.0.1 : filtre / tri des programmes (comme Global Scheduler) */
+#tp .filterbar { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
+#tp .filterbar:empty { display: none; }
+#tp .filterbar select { flex: 1; min-width: 0; font-size: 14px; padding: 8px 28px 8px 10px; border-radius: 12px; background-color: var(--card); }
+#tp .filterbar select.sort { flex: 0 1 165px; }
+#tp .filterbar select.on { border-color: var(--type); color: var(--type); font-weight: 600; }
+#tp .filterbar .clear { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--soft); border: 1px solid var(--border); color: var(--muted); }
+
+/* 3.1.1 : invitation à installer UserPlan / SeasonPlan */
+#tp .companion { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+#tp .companion .main { flex: 1; min-width: 0; }
+#tp .companion .title { font-weight: 600; font-size: 14px; }
+#tp .companion .chip { flex: none; }
+#tp .companions-card .link { margin-top: 6px; }

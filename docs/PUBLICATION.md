@@ -1,4 +1,4 @@
-# Publier ThermoPlan 2.16.1
+# Publier ThermoPlan 3.1.2
 
 Dossiers du projet (`C:\Users\chris\OneDrive\Documents\projet thermo-plan`) :
 
@@ -14,17 +14,17 @@ Deux paquets sont livrés pour chaque version :
 
 ## 1. Sur GitHub (dépôt chrisdecagnes/ThermoPlan, avec GitHub Desktop)
 
-1. Décompressez `thermoplan-2.16.1-github.zip`. Ouvrez le dossier `ThermoPlan` qu'il contient, sélectionnez **tout son contenu** (Ctrl+A) et copiez-le dans `github_thermo-plan` (le clone), en acceptant de **remplacer** les fichiers. Pour voir `.github`, `.gitignore` et `.homeyignore` : **Affichage → Afficher → Éléments masqués**. Ne copiez pas de dossier `node_modules`.
+1. Décompressez `thermoplan-3.1.2-github.zip`. Ouvrez le dossier `ThermoPlan` qu'il contient, sélectionnez **tout son contenu** (Ctrl+A) et copiez-le dans `github_thermo-plan` (le clone), en acceptant de **remplacer** les fichiers. Pour voir `.github`, `.gitignore` et `.homeyignore` : **Affichage → Afficher → Éléments masqués**. Ne copiez pas de dossier `node_modules`.
 2. Onglet **Changes** de GitHub Desktop : vérifiez la liste, tout cocher.
-3. **Summary** : `ThermoPlan v2.16.1`, puis **Commit to main** et **Push origin**.
+3. **Summary** : `ThermoPlan v3.1.2`, puis **Commit to main** et **Push origin**.
 4. Onglet **Actions** sur github.com : les tests se lancent (Node 18, 20 et 22).
-5. **Releases → Draft a new release** : tag `v2.16.1`, titre `ThermoPlan 2.16.1`, texte = contenu de `docs/RELEASE-2.16.1.md`. Vous pouvez joindre `thermoplan-2.16.1-homey-store.zip`.
+5. **Releases → Draft a new release** : tag `v3.1.2`, titre `ThermoPlan 3.1.2`, texte = contenu de `docs/RELEASE-3.1.2.md`. Vous pouvez joindre `thermoplan-3.1.2-homey-store.zip`.
 
 Le dépôt doit rester public : l'app d'origine est sous GPL-3.0 et `app.json` pointe vers https://github.com/chrisdecagnes/ThermoPlan.
 
 ## 2. Sur le Homey App Store
 
-Décompressez `thermoplan-2.16.1-homey-store.zip` dans `publication_thermo-plan`, puis depuis le dossier `ThermoPlan` obtenu, dans PowerShell (Node.js 18 ou plus) :
+Décompressez `thermoplan-3.1.2-homey-store.zip` dans `publication_thermo-plan`, puis depuis le dossier `ThermoPlan` obtenu, dans PowerShell (Node.js 22 ou plus) :
 
 ```powershell
 npm install
@@ -34,7 +34,7 @@ homey app publish
 ```
 
 - `npm install` est indispensable : il ajoute la dépendance `homey-api` (sinon : « missing: homey-api »).
-- Quand `homey app publish` propose d'augmenter la version, répondez **Non** : elle est déjà à 2.16.1 dans `app.json` et `package.json`.
+- Quand `homey app publish` propose d'augmenter la version, répondez **Non** : elle est déjà à 3.1.2 dans `app.json` et `package.json`.
 - Sur [tools.developer.homey.app](https://tools.developer.homey.app) : la version arrive en **Test** ; avant de la passer en certification, **lisez `docs/RESOUMISSION-HOMEY.md`** et collez le texte de justification (refus précédent : rapprochement avec Heating Controller).
 - Si `homey app validate` signale un problème sur les images d'aperçu du widget (`widgets/thermoplan/preview-*.png`, 1024×1024 transparent), régénérez-les avec `npm run previews`.
 

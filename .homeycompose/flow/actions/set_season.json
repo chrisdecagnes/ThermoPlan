@@ -72,6 +72,15 @@
             "nl": "Tussenseizoen (niets aangestuurd)",
             "de": "Übergangszeit (keine Steuerung)"
           }
+        },
+        {
+          "id": "seasonplan",
+          "label": {
+            "en": "From the SeasonPlan app",
+            "fr": "Selon l’application SeasonPlan",
+            "nl": "Volgens de app SeasonPlan",
+            "de": "Nach der App SeasonPlan"
+          }
         }
       ]
     }

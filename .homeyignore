@@ -1,5 +1,12 @@
 # Fichiers de développement, de documentation et d'installation depuis un ordinateur :
 # exclus du paquet publié sur le Homey App Store.
+INSTALLER.bat
+installer.ps1
+LISEZMOI-INSTALLATION.txt
+PUBLIER.bat
+publier.ps1
+LISEZMOI-PUBLICATION.txt
+env.json
 test/
 scripts/
 bench/

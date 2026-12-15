@@ -6,6 +6,8 @@ const { PlanRepository, normalizePlan } = require('./lib/repository');
 const { DeviceManager } = require('./lib/devices');
 const { Controller } = require('./lib/controller');
 const { PresenceWatcher } = require('./lib/presence');
+const { FlowWatcher } = require('./lib/flows');
+const { Journal } = require('./lib/journal');
 const { Mode, SeasonSetting, ThermostatMode } = require('./lib/model');
 const Slots = require('./settings/slots');
 
@@ -33,20 +35,33 @@ class ThermoPlanApp extends Homey.App {
     this.presence = new PresenceWatcher({ homey: this.homey, api: this.api, log });
     await this.presence.init();
 
+    this.journal = new Journal({ homey: this.homey, log });
     this.controller = new Controller({
-      homey: this.homey, repository: this.repository, devices: this.devices, log, presence: this.presence,
+      homey: this.homey, repository: this.repository, devices: this.devices, log, presence: this.presence, journal: this.journal,
     });
+
+    // Flows qui pilotent aussi les appareils de ThermoPlan (avertissement dans les réglages)
+    this.flows = new FlowWatcher({
+      homey: this.homey, api: this.api, log, controlled: () => this.controller.controlledDevices(),
+    });
+    this.controller.flows = this.flows;
+    this.flows.on('change', (list, previous) => {
+      this.controller.onFlowConflicts(list, previous).catch((e) => this.log('Flows', e.message));
+    });
+    this.repository.on('changed', () => this.flows.scanSoon());
 
     this.registerFlow();
     this.registerTokens();
     this.registerWidget();
 
     await this.controller.start();
+    this.flows.init().catch((e) => this.log('Flows', e.message));
     this.log('Prêt');
   }
 
   async onUninit() {
     if (this.controller) this.controller.destroy();
+    if (this.flows) this.flows.destroy();
     if (this.devices) this.devices.destroy();
   }
 
@@ -114,11 +129,14 @@ class ThermoPlanApp extends Homey.App {
           id: p.id,
           name: p.name,
           type: p.type,
+          heat: p.heat || null,
           enabled: p.enabled,
           inSeason: st.inSeason,
           windowStopped: st.windowStopped || [],
           room: st.room || null,
           away: st.source === 'away',
+          occupants: st.source === 'occupants', // 3.1.0 : condition UserPlan non remplie
+          outOfHeat: !!st.outOfHeat,
           manual: p.thermostatMode === ThermostatMode.OverrideDay || p.thermostatMode === ThermostatMode.FullManual,
           action: st.action || null,
           nextChange: st.nextChange || null,
@@ -272,6 +290,21 @@ class ThermoPlanApp extends Homey.App {
     return p;
   }
 
+  apiJournal(query) {
+    const limit = Math.min(Math.max(parseInt(query && query.limit, 10) || 300, 1), 300);
+    return this.journal.list({ limit, device: (query && query.device) || null, plan: (query && query.plan) || null });
+  }
+
+  apiClearJournal() {
+    this.journal.clear();
+    return true;
+  }
+
+  async apiFlows(refresh) {
+    if (refresh) await this.flows.scan();
+    return this.flows.status();
+  }
+
   apiNewPlan(type, name) {
     return this.repository.createDefault(type, name);
   }
@@ -295,6 +328,10 @@ class ThermoPlanApp extends Homey.App {
 
   apiDeletePlan(id) {
     return this.repository.remove(id);
+  }
+
+  apiAddPlans(list) {
+    return this.translated(() => this.repository.addMany(list));
   }
 
   apiReplacePlans(list) {
@@ -337,6 +374,7 @@ class ThermoPlanApp extends Homey.App {
       zones: this.devices.listZones(),
       sensors: this.devices.listSensors(),
       contacts: this.devices.listContacts(),
+      occupancy: this.devices.listOccupancy(),
     };
   }
 

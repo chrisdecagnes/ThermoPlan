@@ -1471,5 +1471,769 @@
   "Error": [
     "Fout",
     "Fehler"
+  ],
+  "Schedule enabled": [
+    "Schema actief",
+    "Zeitplan aktiv"
+  ],
+  "Activity log": [
+    "Activiteitenlogboek",
+    "Aktivitätsprotokoll"
+  ],
+  "Advanced Flow": [
+    "Geavanceerde Flow",
+    "Erweiterter Flow"
+  ],
+  "Alerts only": [
+    "Alleen waarschuwingen",
+    "Nur Warnungen"
+  ],
+  "All devices and schedules": [
+    "Alle apparaten en schema's",
+    "Alle Geräte und Zeitpläne"
+  ],
+  "Checked __date__": [
+    "Gecontroleerd __date__",
+    "Geprüft __date__"
+  ],
+  "Clear": [
+    "Wissen",
+    "Leeren"
+  ],
+  "Clear the log?": [
+    "Logboek wissen?",
+    "Protokoll leeren?"
+  ],
+  "Could not read the Flows: __error__": [
+    "Flows konden niet worden gelezen: __error__",
+    "Flows konnten nicht gelesen werden: __error__"
+  ],
+  "Device changed outside ThermoPlan, conflicting Flow": [
+    "Apparaat buiten ThermoPlan gewijzigd, conflicterende Flow",
+    "Gerät außerhalb von ThermoPlan geändert, Flow im Konflikt"
+  ],
+  "Failed on __device__: __error__": [
+    "Mislukt op __device__: __error__",
+    "Fehlgeschlagen bei __device__: __error__"
+  ],
+  "Flow": [
+    "Flow",
+    "Flow"
+  ],
+  "Flow “__flow__” also controls __devices__": [
+    "Flow “__flow__” stuurt ook __devices__ aan",
+    "Flow „__flow__“ steuert auch __devices__"
+  ],
+  "Flows controlling the same devices": [
+    "Flows die dezelfde apparaten aansturen",
+    "Flows, die dieselben Geräte steuern"
+  ],
+  "Flows that may be responsible: __flows__.": [
+    "Mogelijk verantwoordelijke Flows: __flows__.",
+    "Möglicherweise verantwortliche Flows: __flows__."
+  ],
+  "Is a Flow, the remote or another app controlling it?": [
+    "Stuurt een Flow, de afstandsbediening of een andere app hem aan?",
+    "Steuert ein Flow, die Fernbedienung oder eine andere App das Gerät?"
+  ],
+  "Log": [
+    "Logboek",
+    "Protokoll"
+  ],
+  "Mode: __value__": [
+    "Modus: __value__",
+    "Modus: __value__"
+  ],
+  "No enabled Flow controls ThermoPlan’s devices.": [
+    "Geen enkele actieve Flow stuurt de apparaten van ThermoPlan aan.",
+    "Kein aktiver Flow steuert die Geräte von ThermoPlan."
+  ],
+  "Nothing yet.": [
+    "Nog niets.",
+    "Noch nichts."
+  ],
+  "Possible Flows: __flows__": [
+    "Mogelijke Flows: __flows__",
+    "Mögliche Flows: __flows__"
+  ],
+  "Safeguard: __device__ changed __count__ times within an hour, ThermoPlan leaves it alone": [
+    "Beveiliging: __device__ __count__ keer binnen een uur gewijzigd, ThermoPlan laat het zo",
+    "Schutz: __device__ __count__ Mal innerhalb einer Stunde geändert, ThermoPlan lässt es so"
+  ],
+  "Season: __value__": [
+    "Seizoen: __value__",
+    "Jahreszeit: __value__"
+  ],
+  "These enabled Flows act on devices that ThermoPlan controls. They can switch them off or change them behind its back: disable them, or remove these devices from them, if ThermoPlan should stay in charge.": [
+    "Deze actieve Flows sturen apparaten aan die ThermoPlan beheert. Ze kunnen ze ongemerkt uitzetten of wijzigen: schakel ze uit, of haal deze apparaten eruit, als ThermoPlan de regie moet houden.",
+    "Diese aktiven Flows wirken auf Geräte, die ThermoPlan steuert. Sie können sie unbemerkt ausschalten oder verstellen: Deaktivieren Sie sie oder entfernen Sie diese Geräte daraus, wenn ThermoPlan die Kontrolle behalten soll."
+  ],
+  "What ThermoPlan did, and why (the last 300 entries).": [
+    "Wat ThermoPlan deed, en waarom (de laatste 300 regels).",
+    "Was ThermoPlan getan hat und warum (die letzten 300 Einträge)."
+  ],
+  "__device__ (__plans__): __cards__": [
+    "__device__ (__plans__): __cards__",
+    "__device__ (__plans__): __cards__"
+  ],
+  "__device__ set to __value__ (__plan__)": [
+    "__device__ ingesteld op __value__ (__plan__)",
+    "__device__ auf __value__ gestellt (__plan__)"
+  ],
+  "__device__ set to mode “__value__” outside ThermoPlan": [
+    "__device__ buiten ThermoPlan in modus “__value__” gezet",
+    "__device__ außerhalb von ThermoPlan in den Modus „__value__“ gesetzt"
+  ],
+  "__device__ switched off outside ThermoPlan": [
+    "__device__ buiten ThermoPlan uitgezet",
+    "__device__ außerhalb von ThermoPlan ausgeschaltet"
+  ],
+  "__device__ switched on outside ThermoPlan": [
+    "__device__ buiten ThermoPlan aangezet",
+    "__device__ außerhalb von ThermoPlan eingeschaltet"
+  ],
+  "__device__ turned off (__plan__)": [
+    "__device__ uitgezet (__plan__)",
+    "__device__ ausgeschaltet (__plan__)"
+  ],
+  "__device__: fans __value__ (__plan__)": [
+    "__device__: ventilatie __value__ (__plan__)",
+    "__device__: Lüftung __value__ (__plan__)"
+  ],
+  "__plan__: room __temp__, set point __target__ → __state__": [
+    "__plan__: ruimte __temp__, instelwaarde __target__ → __state__",
+    "__plan__: Raum __temp__, Sollwert __target__ → __state__"
+  ],
+  "change the mode": [
+    "modus wijzigen",
+    "Modus ändern"
+  ],
+  "manual": [
+    "handmatig",
+    "manuell"
+  ],
+  "mode “__mode__”": [
+    "modus “__mode__”",
+    "Modus „__mode__“"
+  ],
+  "out of season": [
+    "buiten het seizoen",
+    "außerhalb der Saison"
+  ],
+  "requested by room regulation": [
+    "gevraagd door de ruimteregeling",
+    "von der Raumregelung angefordert"
+  ],
+  "set the temperature": [
+    "temperatuur instellen",
+    "Temperatur einstellen"
+  ],
+  "standby from room regulation": [
+    "stand-by door de ruimteregeling",
+    "Standby durch die Raumregelung"
+  ],
+  "toggle": [
+    "omschakelen",
+    "umschalten"
+  ],
+  "turn off": [
+    "uitzetten",
+    "ausschalten"
+  ],
+  "turn on": [
+    "aanzetten",
+    "einschalten"
+  ],
+  "window open": [
+    "raam open",
+    "Fenster offen"
+  ],
+  "↻ Check": [
+    "↻ Controleren",
+    "↻ Prüfen"
+  ],
+  "↻ Refresh": [
+    "↻ Vernieuwen",
+    "↻ Aktualisieren"
+  ],
+  "⚠️ Flow “__flows__” also controls “__names__”, which ThermoPlan already controls.": [
+    "⚠️ Flow “__flows__” stuurt ook “__names__” aan, dat ThermoPlan al beheert.",
+    "⚠️ Flow „__flows__“ steuert auch „__names__“, das bereits von ThermoPlan gesteuert wird."
+  ],
+  "⚠️ __count__ Flow(s) also control ThermoPlan devices: see the Settings tab.": [
+    "⚠️ __count__ Flow(s) sturen ook apparaten van ThermoPlan aan: zie het tabblad Instellingen.",
+    "⚠️ __count__ Flow(s) steuern auch Geräte von ThermoPlan: siehe Registerkarte Einstellungen."
+  ],
+  "⚠️ “__name__” was changed __count__ times outside ThermoPlan within an hour: ThermoPlan leaves it alone until the next change.": [
+    "⚠️ “__name__” is binnen een uur __count__ keer buiten ThermoPlan gewijzigd: ThermoPlan laat het zo tot de volgende wijziging.",
+    "⚠️ „__name__“ wurde innerhalb einer Stunde __count__ Mal außerhalb von ThermoPlan geändert: ThermoPlan lässt es bis zur nächsten Änderung so."
+  ],
+  "A room sensor that stops sending readings (flat battery, offline) is left out of the average after this time. If all of a schedule’s sensors are silent, it runs without room regulation.": [
+    "Een ruimtesensor die geen metingen meer stuurt (lege batterij, offline) wordt na deze tijd uit het gemiddelde gelaten. Zijn alle sensoren van een schema stil, dan draait het zonder ruimteregeling.",
+    "Ein Raumsensor, der keine Messwerte mehr sendet (leere Batterie, offline), wird nach dieser Zeit aus dem Durchschnitt genommen. Sind alle Sensoren eines Zeitplans stumm, läuft er ohne Raumregelung."
+  ],
+  "Air conditioner switched off or changed by hand": [
+    "Airco met de hand uitgezet of gewijzigd",
+    "Klimagerät von Hand ausgeschaltet oder geändert"
+  ],
+  "At the earliest": [
+    "Op zijn vroegst",
+    "Frühestens"
+  ],
+  "Comfort": [
+    "Comfort",
+    "Komfort"
+  ],
+  "Early start": [
+    "Vroege start",
+    "Vorzeitiger Start"
+  ],
+  "Gap that turns powerful mode on": [
+    "Verschil dat de krachtige modus inschakelt",
+    "Abweichung, die den Powermodus einschaltet"
+  ],
+  "Learned speed: __value__ °C/h (__n__ reading(s)).": [
+    "Geleerde snelheid: __value__ °C/u (__n__ meting(en)).",
+    "Gelernte Geschwindigkeit: __value__ °C/h (__n__ Messung(en))."
+  ],
+  "Learning: the room is watched during the next warm-ups, early start begins afterwards.": [
+    "Leren: de ruimte wordt gevolgd tijdens de volgende opwarmingen, daarna begint de vroege start.",
+    "Lernphase: Der Raum wird bei den nächsten Aufheizvorgängen beobachtet, danach beginnt der vorzeitige Start."
+  ],
+  "Never": [
+    "Nooit",
+    "Nie"
+  ],
+  "Powerful mode when the room is far from the set point": [
+    "Krachtige modus als de ruimte ver van de instelwaarde is",
+    "Powermodus, wenn der Raum weit vom Sollwert entfernt ist"
+  ],
+  "Respect it until the next slot": [
+    "Respecteren tot het volgende tijdvak",
+    "Bis zum nächsten Zeitfenster respektieren"
+  ],
+  "Sensor active again: __sensor__": [
+    "Sensor weer actief: __sensor__",
+    "Sensor wieder aktiv: __sensor__"
+  ],
+  "Sensor silent for __age__: the schedule runs without room regulation.": [
+    "Sensor al __age__ stil: het schema draait zonder ruimteregeling.",
+    "Sensor seit __age__ stumm: Der Zeitplan läuft ohne Raumregelung."
+  ],
+  "Set aside a sensor silent for": [
+    "Een sensor buiten beschouwing laten die stil is sinds",
+    "Einen Sensor ausschließen, der stumm ist seit"
+  ],
+  "Silent sensor, set aside: __sensor__": [
+    "Stille sensor, buiten beschouwing gelaten: __sensor__",
+    "Stummer Sensor, ausgeschlossen: __sensor__"
+  ],
+  "Silent sensors": [
+    "Stille sensoren",
+    "Stumme Sensoren"
+  ],
+  "Silent sensors, set aside: __names__": [
+    "Stille sensoren, buiten beschouwing gelaten: __names__",
+    "Stumme Sensoren, ausgeschlossen: __names__"
+  ],
+  "Switch it back on": [
+    "Weer aanzetten",
+    "Wieder einschalten"
+  ],
+  "The air conditioner’s powerful (boost) mode turns on when the room is __on__ or more above the set point, and off at __off__.": [
+    "De krachtige modus (boost) van de airco gaat aan als de ruimte __on__ of meer boven de instelwaarde is, en uit bij __off__.",
+    "Der Powermodus (Boost) des Klimageräts schaltet sich ein, wenn der Raum __on__ oder mehr über dem Sollwert liegt, und bei __off__ wieder aus."
+  ],
+  "The air conditioner’s powerful (boost) mode turns on when the room is __on__ or more below the set point, and off at __off__.": [
+    "De krachtige modus (boost) van de airco gaat aan als de ruimte __on__ of meer onder de instelwaarde is, en uit bij __off__.",
+    "Der Powermodus (Boost) des Klimageräts schaltet sich ein, wenn der Raum __on__ oder mehr unter dem Sollwert liegt, und bei __off__ wieder aus."
+  ],
+  "ThermoPlan leaves the air conditioner as is until the schedule’s next change. “Back to schedule” or “Apply now” resumes right away.": [
+    "ThermoPlan laat de airco zoals hij is tot de volgende wijziging van het schema. “Terug naar schema” of “Nu toepassen” hervat meteen.",
+    "ThermoPlan lässt das Klimagerät bis zur nächsten Änderung des Zeitplans unverändert. „Zurück zum Zeitplan“ oder „Jetzt anwenden“ übernimmt sofort wieder."
+  ],
+  "ThermoPlan puts the air conditioner back as scheduled after 30 seconds (at most 4 times per hour).": [
+    "ThermoPlan zet de airco na 30 seconden terug volgens het schema (maximaal 4 keer per uur).",
+    "ThermoPlan stellt das Klimagerät nach 30 Sekunden gemäß Zeitplan wieder her (höchstens 4 Mal pro Stunde)."
+  ],
+  "ThermoPlan starts before the time slot so the room is at the right temperature on time, based on how fast it heats up.": [
+    "ThermoPlan start vóór het tijdvak zodat de ruimte op tijd op temperatuur is, op basis van hoe snel ze opwarmt.",
+    "ThermoPlan startet vor dem Zeitfenster, damit der Raum rechtzeitig die richtige Temperatur hat, abhängig davon, wie schnell er aufheizt."
+  ],
+  "ThermoPlan starts before the time slot so the room is cool on time, based on how fast it cools down.": [
+    "ThermoPlan start vóór het tijdvak zodat de ruimte op tijd koel is, op basis van hoe snel ze afkoelt.",
+    "ThermoPlan startet vor dem Zeitfenster, damit der Raum rechtzeitig kühl ist, abhängig davon, wie schnell er abkühlt."
+  ],
+  "__device__ changed by hand: left as is until __time__": [
+    "__device__ met de hand gewijzigd: zo gelaten tot __time__",
+    "__device__ von Hand geändert: bis __time__ so belassen"
+  ],
+  "__device__: ThermoPlan takes over again": [
+    "__device__: ThermoPlan neemt het weer over",
+    "__device__: ThermoPlan übernimmt wieder"
+  ],
+  "__n__ d": [
+    "__n__ d",
+    "__n__ T"
+  ],
+  "__n__ h": [
+    "__n__ u",
+    "__n__ Std."
+  ],
+  "__names__ left by hand until __time__": [
+    "__names__ met de hand ingesteld tot __time__",
+    "__names__ bis __time__ von Hand belassen"
+  ],
+  "__plan__: early start, __value__ aimed for __time__ (__minutes__ min ahead)": [
+    "__plan__: vroege start, __value__ beoogd om __time__ (__minutes__ min vooraf)",
+    "__plan__: vorzeitiger Start, __value__ angestrebt um __time__ (__minutes__ Min. vorher)"
+  ],
+  "__plan__: powerful mode off": [
+    "__plan__: krachtige modus uit",
+    "__plan__: Powermodus aus"
+  ],
+  "__plan__: powerful mode on": [
+    "__plan__: krachtige modus aan",
+    "__plan__: Powermodus an"
+  ],
+  "__plan__: the room cools down at __value__ °C/h (learned)": [
+    "__plan__: de ruimte koelt af met __value__ °C/u (geleerd)",
+    "__plan__: Der Raum kühlt mit __value__ °C/h ab (gelernt)"
+  ],
+  "__plan__: the room heats up at __value__ °C/h (learned)": [
+    "__plan__: de ruimte warmt op met __value__ °C/u (geleerd)",
+    "__plan__: Der Raum heizt mit __value__ °C/h auf (gelernt)"
+  ],
+  "early start": [
+    "vroege start",
+    "vorzeitiger Start"
+  ],
+  "early start: __value__ at __time__": [
+    "vroege start: __value__ om __time__",
+    "vorzeitiger Start: __value__ um __time__"
+  ],
+  "powerful mode": [
+    "krachtige modus",
+    "Powermodus"
+  ],
+  "silent for __age__": [
+    "stil sinds __age__",
+    "stumm seit __age__"
+  ],
+  "Add": [
+    "Toevoegen",
+    "Hinzufügen"
+  ],
+  "Add the __count__ pasted schedule(s) to your schedules?": [
+    "De __count__ geplakte schema('s) aan uw schema's toevoegen?",
+    "Die __count__ eingefügten Zeitpläne zu Ihren Zeitplänen hinzufügen?"
+  ],
+  "Air conditioner alone when it is at least this warm outside": [
+    "Alleen de airco als het buiten minstens zo warm is",
+    "Nur Klimagerät, wenn es draußen mindestens so warm ist"
+  ],
+  "Air conditioner first, radiators as backup": [
+    "Eerst de airco, radiatoren als aanvulling",
+    "Zuerst Klimagerät, Heizkörper zur Unterstützung"
+  ],
+  "At __outdoor__ or more outside, the air conditioner heats alone; the schedule’s radiators wait unless the room is __backup__ or more below the set point (backup up to the set point). Below __outdoor__, or without an outdoor reading, everything heats. Outdoor reading: the app’s outdoor sensor, otherwise the air conditioner’s.": [
+    "Bij __outdoor__ of meer buiten verwarmt de airco alleen; de radiatoren van het schema wachten, tenzij de ruimte __backup__ of meer onder de instelwaarde is (aanvulling tot de instelwaarde). Onder __outdoor__, of zonder buitenmeting, verwarmt alles. Buitenmeting: de buitensensor van de app, anders die van de airco.",
+    "Ab __outdoor__ draußen heizt das Klimagerät allein; die Heizkörper des Zeitplans warten, außer der Raum liegt __backup__ oder mehr unter dem Sollwert (Unterstützung bis zum Sollwert). Unter __outdoor__ oder ohne Außenmessung heizt alles. Außenmessung: Außensensor der App, sonst der des Klimageräts."
+  ],
+  "Copy this text to back up your schedules. Paste other content, then “Add” adds the pasted schedules to the existing ones; “Restore” replaces all schedules (backups from the original app are accepted).": [
+    "Kopieer deze tekst om uw schema's te back-uppen. Plak andere inhoud: “Toevoegen” voegt de geplakte schema's toe aan de bestaande; “Herstellen” vervangt alle schema's (back-ups van de oorspronkelijke app worden geaccepteerd).",
+    "Kopieren Sie diesen Text, um Ihre Zeitpläne zu sichern. Fügen Sie anderen Inhalt ein: „Hinzufügen“ ergänzt die eingefügten Zeitpläne; „Wiederherstellen“ ersetzt alle Zeitpläne (Sicherungen der ursprünglichen App werden akzeptiert)."
+  ],
+  "Empty for": [
+    "Leeg sinds",
+    "Leer seit"
+  ],
+  "Lower when the room is empty": [
+    "Verlagen als de ruimte leeg is",
+    "Absenken, wenn der Raum leer ist"
+  ],
+  "No presence or motion sensor in this schedule’s zones.": [
+    "Geen aanwezigheids- of bewegingssensor in de zones van dit schema.",
+    "Kein Präsenz- oder Bewegungsmelder in den Zonen dieses Zeitplans."
+  ],
+  "Nobody detected for __delay__ min: the set point drops by __reduction__ and comes back as soon as someone walks in. The delay starts at the earliest at the beginning of the slot.": [
+    "Al __delay__ min niemand gedetecteerd: de instelwaarde daalt met __reduction__ en komt terug zodra iemand binnenkomt. De wachttijd telt op zijn vroegst vanaf het begin van het tijdvak.",
+    "Seit __delay__ Min. niemand erkannt: Der Sollwert sinkt um __reduction__ und kehrt zurück, sobald jemand den Raum betritt. Die Wartezeit zählt frühestens ab Beginn des Zeitfensters."
+  ],
+  "Nobody detected for __delay__ min: the set point rises by __reduction__ and comes back as soon as someone walks in. The delay starts at the earliest at the beginning of the slot.": [
+    "Al __delay__ min niemand gedetecteerd: de instelwaarde stijgt met __reduction__ en komt terug zodra iemand binnenkomt. De wachttijd telt op zijn vroegst vanaf het begin van het tijdvak.",
+    "Seit __delay__ Min. niemand erkannt: Der Sollwert steigt um __reduction__ und kehrt zurück, sobald jemand den Raum betritt. Die Wartezeit zählt frühestens ab Beginn des Zeitfensters."
+  ],
+  "Presence sensors used": [
+    "Gebruikte aanwezigheidssensoren",
+    "Verwendete Präsenzmelder"
+  ],
+  "Radiators help from a gap of": [
+    "Radiatoren vullen aan vanaf een verschil van",
+    "Heizkörper unterstützen ab einer Abweichung von"
+  ],
+  "Room empty right now.": [
+    "Ruimte nu leeg.",
+    "Raum gerade leer."
+  ],
+  "Set point reduction": [
+    "Verlaging van de instelwaarde",
+    "Absenkung des Sollwerts"
+  ],
+  "__count__ schedule(s) added": [
+    "__count__ schema('s) toegevoegd",
+    "__count__ Zeitplan/Zeitpläne hinzugefügt"
+  ],
+  "__plan__: __outdoor__ outside, air conditioner and radiators heat": [
+    "__plan__: __outdoor__ buiten, airco en radiatoren verwarmen",
+    "__plan__: __outdoor__ draußen, Klimagerät und Heizkörper heizen"
+  ],
+  "__plan__: __outdoor__ outside, the air conditioner heats alone": [
+    "__plan__: __outdoor__ buiten, de airco verwarmt alleen",
+    "__plan__: __outdoor__ draußen, das Klimagerät heizt allein"
+  ],
+  "__plan__: room empty, set point lowered to __value__": [
+    "__plan__: ruimte leeg, instelwaarde verlaagd naar __value__",
+    "__plan__: Raum leer, Sollwert auf __value__ abgesenkt"
+  ],
+  "__plan__: room far from the set point, radiators helping": [
+    "__plan__: ruimte ver van de instelwaarde, radiatoren vullen aan",
+    "__plan__: Raum weit vom Sollwert, Heizkörper unterstützen"
+  ],
+  "__plan__: someone is back, set point __value__": [
+    "__plan__: er is weer iemand, instelwaarde __value__",
+    "__plan__: wieder jemand da, Sollwert __value__"
+  ],
+  "air conditioner only": [
+    "alleen airco",
+    "nur Klimagerät"
+  ],
+  "radiators helping": [
+    "radiatoren vullen aan",
+    "Heizkörper unterstützen"
+  ],
+  "room empty": [
+    "ruimte leeg",
+    "Raum leer"
+  ],
+  "waiting: the air conditioner heats alone": [
+    "wachten: de airco verwarmt alleen",
+    "wartet: das Klimagerät heizt allein"
+  ],
+  "⚡ __today__ today · __week__ / 7 d · __month__ / 31 d": [
+    "⚡ __today__ vandaag · __week__ / 7 d · __month__ / 31 d",
+    "⚡ __today__ heute · __week__ / 7 T · __month__ / 31 T"
+  ],
+  "All schedules · __count__": [
+    "Alle programma’s · __count__",
+    "Alle Programme · __count__"
+  ],
+  "Filter schedules": [
+    "Programma’s filteren",
+    "Programme filtern"
+  ],
+  "Device": [
+    "Apparaat",
+    "Gerät"
+  ],
+  "Ventilation": [
+    "Ventilatie",
+    "Lüftung"
+  ],
+  "Sort schedules": [
+    "Programma’s sorteren",
+    "Programme sortieren"
+  ],
+  "Type then name": [
+    "Type, dan naam",
+    "Typ, dann Name"
+  ],
+  "Creation order": [
+    "Volgorde van aanmaken",
+    "Erstellungsreihenfolge"
+  ],
+  "Name (A → Z)": [
+    "Naam (A → Z)",
+    "Name (A → Z)"
+  ],
+  "Active first": [
+    "Actieve eerst",
+    "Aktive zuerst"
+  ],
+  "Clear filter": [
+    "Filter wissen",
+    "Filter entfernen"
+  ],
+  "No schedule for this filter.": [
+    "Geen programma voor dit filter.",
+    "Kein Programm für diesen Filter."
+  ],
+  "Autumn": [
+    "Herfst",
+    "Herbst"
+  ],
+  "Everybody": [
+    "Iedereen",
+    "Alle"
+  ],
+  "Follow the occupants’ state": [
+    "De status van de bewoners volgen",
+    "Status der Bewohner folgen"
+  ],
+  "For example: heat the office only when someone is working from home. States come from the UserPlan app.": [
+    "Bijvoorbeeld: het kantoor alleen verwarmen als iemand thuiswerkt. De statussen komen uit de app UserPlan.",
+    "Zum Beispiel: das Büro nur heizen, wenn jemand im Homeoffice ist. Die Status kommen aus der App UserPlan."
+  ],
+  "Heatwave (SeasonPlan)": [
+    "Hittegolf (SeasonPlan)",
+    "Hitzewelle (SeasonPlan)"
+  ],
+  "Heatwave now.": [
+    "Er is nu een hittegolf.",
+    "Derzeit Hitzewelle."
+  ],
+  "Heatwave over (SeasonPlan)": [
+    "Einde van de hittegolf (SeasonPlan)",
+    "Ende der Hitzewelle (SeasonPlan)"
+  ],
+  "Heatwave reported by SeasonPlan": [
+    "Hittegolf gemeld door SeasonPlan",
+    "Hitzewelle von SeasonPlan gemeldet"
+  ],
+  "Never during a heatwave": [
+    "Nooit tijdens een hittegolf",
+    "Nie während einer Hitzewelle"
+  ],
+  "No effect": [
+    "Geen effect",
+    "Ohne Wirkung"
+  ],
+  "No heatwave now.": [
+    "Op dit moment geen hittegolf.",
+    "Derzeit keine Hitzewelle."
+  ],
+  "Now: condition met ✔": [
+    "Nu: voorwaarde vervuld ✔",
+    "Jetzt: Bedingung erfüllt ✔"
+  ],
+  "Now: condition not met.": [
+    "Nu: voorwaarde niet vervuld.",
+    "Jetzt: Bedingung nicht erfüllt."
+  ],
+  "Occupants": [
+    "Bewoners",
+    "Bewohner"
+  ],
+  "Occupants (UserPlan)": [
+    "Bewoners (UserPlan)",
+    "Bewohner (UserPlan)"
+  ],
+  "Only during a heatwave": [
+    "Alleen tijdens een hittegolf",
+    "Nur während einer Hitzewelle"
+  ],
+  "Otherwise": [
+    "Anders",
+    "Sonst"
+  ],
+  "Season from the SeasonPlan app (falls back on dates)": [
+    "Seizoen van de app SeasonPlan (anders op datum)",
+    "Jahreszeit aus der App SeasonPlan (sonst nach Datum)"
+  ],
+  "SeasonPlan": [
+    "SeasonPlan",
+    "SeasonPlan"
+  ],
+  "SeasonPlan (__name__): __season__": [
+    "SeasonPlan (__name__): __season__",
+    "SeasonPlan (__name__): __season__"
+  ],
+  "SeasonPlan and UserPlan": [
+    "SeasonPlan en UserPlan",
+    "SeasonPlan und UserPlan"
+  ],
+  "SeasonPlan is not installed or has no Season device.": [
+    "SeasonPlan is niet geïnstalleerd of heeft geen Seizoen-apparaat.",
+    "SeasonPlan ist nicht installiert oder hat kein Jahreszeit-Gerät."
+  ],
+  "SeasonPlan is not installed: no heatwave is known.": [
+    "SeasonPlan is niet geïnstalleerd: er is geen hittegolf bekend.",
+    "SeasonPlan ist nicht installiert: keine Hitzewelle bekannt."
+  ],
+  "SeasonPlan not found: season by date": [
+    "SeasonPlan niet gevonden: seizoen op datum",
+    "SeasonPlan nicht gefunden: Jahreszeit nach Datum"
+  ],
+  "SeasonPlan: __season__": [
+    "SeasonPlan: __season__",
+    "SeasonPlan: __season__"
+  ],
+  "Spring": [
+    "Lente",
+    "Frühling"
+  ],
+  "Spring and autumn": [
+    "Lente en herfst",
+    "Frühling und Herbst"
+  ],
+  "This schedule is suspended during a heatwave reported by SeasonPlan.": [
+    "Dit schema wordt opgeschort tijdens een door SeasonPlan gemelde hittegolf.",
+    "Dieser Zeitplan wird während einer von SeasonPlan gemeldeten Hitzewelle ausgesetzt."
+  ],
+  "This schedule only applies during a heatwave reported by SeasonPlan.": [
+    "Dit schema geldt alleen tijdens een door SeasonPlan gemelde hittegolf.",
+    "Dieser Zeitplan gilt nur während einer von SeasonPlan gemeldeten Hitzewelle."
+  ],
+  "Time slots apply when": [
+    "De tijdvakken gelden als",
+    "Die Zeitfenster gelten, wenn"
+  ],
+  "Time slots apply when __who__ __state__; otherwise: __value__.": [
+    "De tijdvakken gelden als __who__ __state__; anders: __value__.",
+    "Die Zeitfenster gelten, wenn __who__ __state__; sonst: __value__."
+  ],
+  "UserPlan is not installed or has no occupant.": [
+    "UserPlan is niet geïnstalleerd of heeft geen bewoners.",
+    "UserPlan ist nicht installiert oder hat keine Bewohner."
+  ],
+  "UserPlan is not installed or has no occupant: the option is ignored and time slots apply normally.": [
+    "UserPlan is niet geïnstalleerd of heeft geen bewoners: de optie wordt genegeerd en de tijdvakken gelden normaal.",
+    "UserPlan ist nicht installiert oder hat keine Bewohner: die Option wird ignoriert und die Zeitfenster gelten normal."
+  ],
+  "UserPlan: __list__": [
+    "UserPlan: __list__",
+    "UserPlan: __list__"
+  ],
+  "With the “SeasonPlan” season, ThermoPlan follows the real season given by the SeasonPlan app (weather dates and temperatures): winter → heating, summer or heatwave → cooling and fans. Without SeasonPlan, the dates below are used.": [
+    "Met het seizoen “SeasonPlan” volgt ThermoPlan het echte seizoen van de app SeasonPlan (weerdata en temperaturen): winter → verwarming, zomer of hittegolf → koeling en ventilatie. Zonder SeasonPlan worden de onderstaande data gebruikt.",
+    "Mit der Jahreszeit „SeasonPlan“ folgt ThermoPlan der tatsächlichen Jahreszeit der App SeasonPlan (Wetterdaten und Temperaturen): Winter → Heizung, Sommer oder Hitzewelle → Kühlung und Lüftung. Ohne SeasonPlan werden die unten stehenden Daten verwendet."
+  ],
+  "__name__ is": [
+    "__name__ is",
+    "__name__ ist"
+  ],
+  "__names__ are all": [
+    "__names__ zijn allemaal",
+    "__names__ sind alle"
+  ],
+  "all": [
+    "allen",
+    "alle"
+  ],
+  "all occupants are": [
+    "alle bewoners zijn",
+    "alle Bewohner sind"
+  ],
+  "asleep": [
+    "in slaap",
+    "schlafend"
+  ],
+  "at least one": [
+    "minstens één",
+    "mindestens einer"
+  ],
+  "at least one occupant is": [
+    "minstens één bewoner is",
+    "mindestens ein Bewohner ist"
+  ],
+  "at least one of __names__ is": [
+    "minstens één van __names__ is",
+    "mindestens einer von __names__ ist"
+  ],
+  "awake": [
+    "wakker",
+    "wach"
+  ],
+  "heatwave": [
+    "hittegolf",
+    "Hitzewelle"
+  ],
+  "occupants (UserPlan)": [
+    "bewoners (UserPlan)",
+    "Bewohner (UserPlan)"
+  ],
+  "on holiday": [
+    "met vakantie",
+    "im Urlaub"
+  ],
+  "working from home": [
+    "aan het thuiswerken",
+    "im Homeoffice"
+  ],
+  "👥 Occupants: condition not met · __value__": [
+    "👥 Bewoners: voorwaarde niet vervuld · __value__",
+    "👥 Bewohner: Bedingung nicht erfüllt · __value__"
+  ],
+  "🔥 Heatwave: schedule suspended": [
+    "🔥 Hittegolf: schema opgeschort",
+    "🔥 Hitzewelle: Zeitplan ausgesetzt"
+  ],
+  "🔥 No heatwave: schedule waiting": [
+    "🔥 Geen hittegolf: schema wacht",
+    "🔥 Keine Hitzewelle: Zeitplan wartet"
+  ],
+  "From the SeasonPlan app": [
+    "Volgens de app SeasonPlan",
+    "Nach der App SeasonPlan"
+  ],
+  "Go further with two free apps": [
+    "Haal er meer uit met twee gratis apps",
+    "Mehr Möglichkeiten mit zwei kostenlosen Apps"
+  ],
+  "ThermoPlan works on its own. These two optional apps add more options:": [
+    "ThermoPlan werkt zelfstandig. Deze twee optionele apps voegen extra opties toe:",
+    "ThermoPlan funktioniert eigenständig. Diese zwei optionalen Apps fügen weitere Optionen hinzu:"
+  ],
+  "working from home, presence, sleep and holidays of each occupant: heat the office only when someone works from home…": [
+    "thuiswerken, aanwezigheid, slaap en vakanties van elke bewoner: het kantoor alleen verwarmen bij thuiswerken…",
+    "Homeoffice, Anwesenheit, Schlaf und Urlaub jedes Bewohners: das Büro nur im Homeoffice heizen…"
+  ],
+  "real season from the weather, and heatwaves: cooling or fans only during a heatwave…": [
+    "echt seizoen volgens het weer, en hittegolven: koeling of ventilatie alleen tijdens een hittegolf…",
+    "tatsächliche Jahreszeit nach dem Wetter und Hitzewellen: Kühlung oder Lüftung nur bei Hitzewelle…"
+  ],
+  "Install": [
+    "Installeren",
+    "Installieren"
+  ],
+  "Don’t show again": [
+    "Niet meer tonen",
+    "Nicht mehr anzeigen"
+  ],
+  "UserPlan": [
+    "UserPlan",
+    "UserPlan"
+  ],
+  "Set away mode to [[state]]": [
+    "Zet de afwezigheidsmodus op [[state]]",
+    "Abwesenheitsmodus auf [[state]] setzen"
+  ],
+  "Away mode started": [
+    "Afwezigheidsmodus gestart",
+    "Abwesenheitsmodus gestartet"
+  ],
+  "Away mode ended": [
+    "Afwezigheidsmodus beëindigd",
+    "Abwesenheitsmodus beendet"
+  ],
+  "Away mode !{{is|is not}} active": [
+    "Afwezigheidsmodus !{{is|is niet}} actief",
+    "Abwesenheitsmodus !{{ist|ist nicht}} aktiv"
+  ],
+  "Nobody is home any more: every schedule is paused.": [
+    "Er is niemand meer thuis: alle schema's worden gepauzeerd.",
+    "Niemand ist mehr zu Hause: alle Zeitpläne werden pausiert."
+  ],
+  "Someone is home again: the schedules resume.": [
+    "Er is weer iemand thuis: de schema's worden hervat.",
+    "Jemand ist wieder zu Hause: die Zeitpläne laufen weiter."
+  ],
+  "While away mode is active, every schedule is paused.": [
+    "Zolang de afwezigheidsmodus actief is, zijn alle schema's gepauzeerd.",
+    "Solange der Abwesenheitsmodus aktiv ist, sind alle Zeitpläne pausiert."
+  ],
+  "The mode !{{is|is not}}...": [
+    "De modus !{{is|is niet}}...",
+    "Der Modus !{{ist|ist nicht}}..."
   ]
 }

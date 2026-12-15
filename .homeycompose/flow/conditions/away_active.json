@@ -1,8 +1,14 @@
 {
   "title": {
-    "en": "Schedules !{{are|are not}} paused (nobody home)",
-    "fr": "Les programmations !{{sont|ne sont pas}} en pause (absence)",
-    "nl": "Schema's !{{zijn|zijn niet}} gepauzeerd (niemand thuis)",
-    "de": "Zeitpläne !{{sind|sind nicht}} pausiert (niemand zu Hause)"
+    "en": "Away mode !{{is|is not}} active",
+    "fr": "Le mode absence !{{est|n’est pas}} actif",
+    "nl": "Afwezigheidsmodus !{{is|is niet}} actief",
+    "de": "Abwesenheitsmodus !{{ist|ist nicht}} aktiv"
+  },
+  "hint": {
+    "en": "While away mode is active, every schedule is paused.",
+    "fr": "Tant que le mode absence est actif, toutes les programmations sont en pause.",
+    "nl": "Zolang de afwezigheidsmodus actief is, zijn alle schema's gepauzeerd.",
+    "de": "Solange der Abwesenheitsmodus aktiv ist, sind alle Zeitpläne pausiert."
   }
 }

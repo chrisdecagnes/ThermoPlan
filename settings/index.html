@@ -12,6 +12,7 @@
     <button class="tab active" data-tab="overview" data-i18n="settings.tabs.overview">Aperçu</button>
     <button class="tab" data-tab="plans" data-i18n="settings.tabs.plans">Programmes</button>
     <button class="tab" data-tab="options" data-i18n="settings.tabs.options">Réglages</button>
+    <button class="tab" data-tab="journal" data-i18n="settings.tabs.journal">Journal</button>
   </div></nav>
 
   <div id="toast" class="toast hidden"></div>
@@ -29,10 +30,14 @@
       </div>
       <p class="muted hidden" id="outdoor-info"></p>
       <p class="away-banner hidden" id="away-info"></p>
+      <p class="away-banner warn-banner hidden" id="flows-info"></p>
       <button id="apply-all" class="btn wide" data-i18n="settings.overview.apply">Appliquer maintenant</button>
     </div>
 
+    <div id="companions-hint"></div>
+
     <h3 data-i18n="settings.overview.plans">Programmes</h3>
+    <div id="overview-filter" class="filterbar"></div>
     <div id="overview-plans"></div>
 
     <h3 data-i18n="settings.chart.title">Dernières 24 heures</h3>
@@ -56,6 +61,7 @@
         <button class="chip chip-on cooling" data-new="cooling" data-i18n="settings.plans.new_cooling">+ Climatisation</button>
         <button class="chip chip-on fan" data-new="fan" data-i18n="settings.plans.new_fan">+ Ventilation</button>
       </div>
+      <div id="plan-filter" class="filterbar"></div>
       <div id="plan-list" class="list"></div>
     </div>
 
@@ -85,6 +91,11 @@
         <div class="card-title">📅 <span data-i18n="settings.plan.period">Période de validité</span></div>
         <div class="chips" id="p-period"></div>
         <p class="muted" id="p-period-text"></p>
+        <div class="row column" id="p-heat-row">
+          <label data-i18n="settings.plan.heat_title">Canicule (SeasonPlan)</label>
+          <div class="chips" id="p-heat"></div>
+          <p class="muted" id="p-heat-text"></p>
+        </div>
         <div class="row" id="p-off-row">
           <label for="p-off" data-i18n="settings.plan.off_out_of_season">Éteindre hors saison</label>
           <input id="p-off" type="checkbox" class="switch">
@@ -130,6 +141,30 @@
           <p class="muted" id="pr-what"></p>
         </div>
         <p class="muted" id="pr-hint"></p>
+      </div>
+
+      <!-- 3.1.0 : habitants (UserPlan) -->
+      <div class="card" id="occ-card">
+        <div class="card-title">👥 <span data-i18n="settings.occupants.title">Habitants (UserPlan)</span></div>
+        <div class="row">
+          <label for="oc-enabled" data-i18n="settings.occupants.enable">Suivre l’état des habitants</label>
+          <input id="oc-enabled" type="checkbox" class="switch">
+        </div>
+        <div id="oc-body">
+          <div class="row column">
+            <label data-i18n="settings.occupants.when">Les plages s’appliquent quand</label>
+            <div class="chips" id="oc-users"></div>
+            <div class="chips" id="oc-match"></div>
+            <div class="chips" id="oc-state"></div>
+          </div>
+          <div class="row column">
+            <label data-i18n="settings.occupants.otherwise">Sinon</label>
+            <div id="oc-value"></div>
+          </div>
+          <p class="muted" id="oc-info"></p>
+          <p class="warn hidden" id="oc-warn"></p>
+        </div>
+        <p class="muted" id="oc-hint" data-i18n="settings.occupants.hint">Par exemple : chauffer le bureau seulement quand quelqu’un est en télétravail. Les états viennent de l’application UserPlan.</p>
       </div>
 
       <!-- Fenêtre ouverte -->
@@ -186,6 +221,75 @@
         </div>
       </div>
 
+      <!-- 2.17.0 : confort (démarrage anticipé, boost, arrêt manuel) -->
+      <div class="card" id="comfort-card">
+        <div class="card-title">⚡ <span data-i18n="settings.comfort.title">Confort</span></div>
+        <div id="pa-block">
+          <div class="row">
+            <label for="pa-enabled" data-i18n="settings.comfort.preheat_enable">Démarrage anticipé</label>
+            <input id="pa-enabled" type="checkbox" class="switch">
+          </div>
+          <div id="pa-body">
+            <div class="row column">
+              <label data-i18n="settings.comfort.preheat_max">Au plus tôt</label>
+              <div class="chips" id="pa-max"></div>
+            </div>
+          </div>
+          <p class="muted" id="pa-info"></p>
+        </div>
+        <div id="bo-block">
+          <div class="row">
+            <label for="bo-enabled" data-i18n="settings.comfort.boost_enable">Mode puissant si la pièce est loin de la consigne</label>
+            <input id="bo-enabled" type="checkbox" class="switch">
+          </div>
+          <div id="bo-body" class="row column">
+            <label data-i18n="settings.comfort.boost_threshold">Écart déclenchant le mode puissant</label>
+            <div id="bo-th"></div>
+          </div>
+          <p class="muted" id="bo-info"></p>
+        </div>
+        <div id="va-block">
+          <div class="row">
+            <label for="va-enabled" data-i18n="settings.comfort.vacancy_enable">Réduire quand la pièce est vide</label>
+            <input id="va-enabled" type="checkbox" class="switch">
+          </div>
+          <div id="va-body">
+            <div class="row column">
+              <label data-i18n="settings.comfort.vacancy_delay">Vide depuis</label>
+              <div class="chips" id="va-delay"></div>
+            </div>
+            <div class="row column">
+              <label data-i18n="settings.comfort.vacancy_reduction">Réduction de la consigne</label>
+              <div id="va-red"></div>
+            </div>
+            <div id="va-sensors" class="checks"></div>
+          </div>
+          <p class="muted" id="va-info"></p>
+        </div>
+        <div id="pr-block">
+          <div class="row">
+            <label for="pi-enabled" data-i18n="settings.comfort.priority_enable">Clim d’abord, radiateurs en renfort</label>
+            <input id="pi-enabled" type="checkbox" class="switch">
+          </div>
+          <div id="pi-body">
+            <div class="row column">
+              <label data-i18n="settings.comfort.priority_outdoor">Clim seule quand il fait dehors au moins</label>
+              <div id="pr-outdoor"></div>
+            </div>
+            <div class="row column">
+              <label data-i18n="settings.comfort.priority_backup">Renfort des radiateurs à partir d’un écart de</label>
+              <div id="pr-backup"></div>
+            </div>
+          </div>
+          <p class="muted" id="pr-info"></p>
+        </div>
+        <div id="ma-block" class="row column">
+          <label data-i18n="settings.comfort.manual_title">Clim éteinte ou changée à la main</label>
+          <div class="chips" id="ma-chips"></div>
+          <p class="muted" id="ma-hint"></p>
+        </div>
+      </div>
+
       <details class="card fold">
         <summary data-i18n="settings.plan.overrides">Exceptions par mode</summary>
         <p class="muted" data-i18n="settings.plan.overrides_text">Valeur appliquée à la place du programme lorsque le mode correspondant est actif.</p>
@@ -227,6 +331,19 @@
 
   <!-- ===================================================== Réglages -->
   <section id="tab-options" class="panel hidden">
+    <h3 data-i18n="settings.options.companions_title">SeasonPlan et UserPlan</h3>
+    <div class="card">
+      <p class="muted" data-i18n="settings.options.companions_text">Avec la saison « SeasonPlan », ThermoPlan suit la saison réelle donnée par l’application SeasonPlan (dates météo et températures) : hiver → chauffage, été ou canicule → climatisation et ventilation. Sans SeasonPlan, les dates ci-dessous sont utilisées.</p>
+      <div class="row">
+        <label for="o-spmid" data-i18n="settings.options.seasonplan_mid">Printemps et automne</label>
+        <select id="o-spmid">
+          <option value="off" data-i18n="settings.options.seasonplan_mid_off">Mi-saison</option>
+          <option value="heating" data-i18n="settings.options.seasonplan_mid_heating">Chauffage</option>
+        </select>
+      </div>
+      <div id="o-companions"></div>
+    </div>
+
     <h3 data-i18n="settings.options.season_title">Saison selon les dates</h3>
     <div class="card">
       <p class="muted" data-i18n="settings.options.season_text">En mode « Automatique », l'été (climatisation et ventilation) s'étend entre ces deux dates (format MM-JJ). Le reste de l'année est l'hiver (chauffage).</p>
@@ -276,6 +393,22 @@
       </div>
     </div>
 
+    <h3 data-i18n="settings.comfort.stale_title">Sondes muettes</h3>
+    <div class="card">
+      <p class="muted" data-i18n="settings.comfort.stale_text">Une sonde de pièce qui n’envoie plus de mesure (pile vide, hors ligne) est écartée de la moyenne au-delà de cette durée.</p>
+      <div class="row">
+        <label for="o-stale" data-i18n="settings.comfort.stale_after">Écarter une sonde muette depuis</label>
+        <select id="o-stale">
+          <option value="0" data-i18n="settings.comfort.stale_never">Jamais</option>
+          <option value="2">2 h</option>
+          <option value="3">3 h</option>
+          <option value="6">6 h</option>
+          <option value="12">12 h</option>
+          <option value="24">24 h</option>
+        </select>
+      </div>
+    </div>
+
     <h3 data-i18n="settings.options.conflicts_title">Conflits entre programmes</h3>
     <div class="card">
       <p class="muted" data-i18n="settings.options.conflicts_text">Si un appareil appartient à plusieurs programmes actifs, quelle consigne retenir ?</p>
@@ -295,6 +428,16 @@
       </div>
     </div>
 
+    <h3 data-i18n="settings.flows.title">Flows qui pilotent les mêmes appareils</h3>
+    <div class="card">
+      <p class="muted" data-i18n="settings.flows.text">Ces Flows actifs agissent sur des appareils que ThermoPlan pilote.</p>
+      <div id="flows-list" class="list"></div>
+      <div class="actions">
+        <button id="flows-check" class="btn btn-light" data-i18n="settings.flows.check">↻ Vérifier</button>
+        <span class="muted" id="flows-checked"></span>
+      </div>
+    </div>
+
     <h3 data-i18n="settings.options.notifications_title">Notifications</h3>
     <div class="card">
       <div class="row"><label for="o-nmode" data-i18n="settings.options.notify_mode">Changement de mode</label><input id="o-nmode" type="checkbox" class="switch"></div>
@@ -303,6 +446,7 @@
       <div class="row"><label for="o-nerr" data-i18n="settings.options.notify_error">Erreur d'envoi</label><input id="o-nerr" type="checkbox" class="switch"></div>
       <div class="row"><label for="o-nwin" data-i18n="settings.options.notify_window">Fenêtre ouverte / fermée</label><input id="o-nwin" type="checkbox" class="switch"></div>
       <div class="row"><label for="o-naway" data-i18n="settings.options.notify_away">Absence / retour</label><input id="o-naway" type="checkbox" class="switch"></div>
+      <div class="row"><label for="o-next" data-i18n="settings.options.notify_external">Appareil changé hors ThermoPlan, Flow en conflit</label><input id="o-next" type="checkbox" class="switch"></div>
     </div>
     <button id="options-save" class="btn" data-i18n="settings.common.save">Enregistrer</button>
 
@@ -312,9 +456,24 @@
       <textarea id="backup" rows="8" spellcheck="false"></textarea>
       <div class="actions">
         <button id="backup-refresh" class="btn btn-light" data-i18n="settings.options.export">Exporter</button>
+        <button id="backup-add" class="btn btn-light" data-i18n="settings.options.add">Ajouter</button>
         <button id="backup-restore" class="btn btn-danger" data-i18n="settings.options.restore">Restaurer</button>
       </div>
     </div>
+  </section>
+
+  <!-- ===================================================== Journal -->
+  <section id="tab-journal" class="panel hidden">
+    <h3 data-i18n="settings.journal.title">Journal d’activité</h3>
+    <p class="muted" data-i18n="settings.journal.text">Ce que ThermoPlan a fait, et pourquoi.</p>
+    <div class="row">
+      <select id="j-filter" data-i18n-aria="settings.journal.all"></select>
+    </div>
+    <div class="actions">
+      <button id="j-refresh" class="btn btn-light" data-i18n="settings.journal.refresh">↻ Actualiser</button>
+      <button id="j-clear" class="btn btn-danger" data-i18n="settings.journal.clear">Vider</button>
+    </div>
+    <div id="journal" class="journal"></div>
   </section>
 
 </div>

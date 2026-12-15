@@ -11,6 +11,12 @@ class VirtualThermostatDevice extends Homey.Device {
     this.controller = this.app.controller;
     this.repository = this.app.repository;
 
+    // 2.16.2 : appareils créés avant cette version → ajout de onoff (tuile grisée si programme désactivé)
+    if (!this.hasCapability('onoff')) await this.addCapability('onoff').catch(this.error);
+
+    this.registerCapabilityListener('onoff', async (value) => {
+      await this.changeThermostatMode(value ? ThermostatMode.Automatic : ThermostatMode.Disabled);
+    });
     this.registerCapabilityListener('target_temperature', this.debounce(this.onTargetTemperature.bind(this)));
     this.registerCapabilityListener('thermostat_override', async (value) => {
       await this.changeThermostatMode(Number(value), false);
@@ -72,6 +78,7 @@ class VirtualThermostatDevice extends Homey.Device {
 
   async setIfChanged(cap, value) {
     if (value == null || this.getCapabilityValue(cap) === value) return false;
+    if (this.hasCapability && !this.hasCapability(cap)) return false;
     await this.setCapabilityValue(cap, value);
     return true;
   }
@@ -86,6 +93,7 @@ class VirtualThermostatDevice extends Homey.Device {
 
     const status = this.controller.planStatus(plan);
     const mode = plan.enabled ? (plan.thermostatMode || ThermostatMode.Automatic) : ThermostatMode.Disabled;
+    await this.setIfChanged('onoff', Boolean(plan.enabled));
     if (await this.setIfChanged('thermostat_override', String(mode))) {
       await this.driver.triggerOverrideChanged(this, mode);
     }
@@ -112,6 +120,7 @@ class VirtualThermostatDevice extends Homey.Device {
     if (!plan.enabled) {
       // programme désactivé : toucher la consigne le réactive en « Manuel jusqu'à minuit »
       this.repository.patch(plan.id, { enabled: true, thermostatMode: ThermostatMode.OverrideDay });
+      await this.setIfChanged('onoff', true);
       if (await this.setIfChanged('thermostat_override', String(ThermostatMode.OverrideDay))) {
         await this.driver.triggerOverrideChanged(this, ThermostatMode.OverrideDay);
       }
@@ -138,6 +147,7 @@ class VirtualThermostatDevice extends Homey.Device {
       ? { enabled: false, thermostatMode: ThermostatMode.Automatic }
       : { thermostatMode: mode, enabled: true };
     this.repository.patch(plan.id, changes); // notifie le contrôleur, qui réapplique si besoin
+    await this.setIfChanged('onoff', mode !== ThermostatMode.Disabled);
     if (updateCapability) await this.setIfChanged('thermostat_override', String(mode));
     await this.driver.triggerOverrideChanged(this, mode);
   }

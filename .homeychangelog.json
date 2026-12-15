@@ -1,4 +1,10 @@
 {
+  "2.16.2": {
+    "en": "Virtual thermostat: the device tile is now greyed out, like other devices that are off, when its schedule is disabled. Tapping the tile switches the schedule on or off.",
+    "fr": "Thermostat virtuel : la tuile de l’appareil est maintenant grisée, comme les autres appareils éteints, quand son programme est désactivé. Toucher la tuile active ou désactive le programme.",
+    "nl": "Virtuele thermostaat: de tegel van het apparaat wordt nu grijs weergegeven, zoals andere uitgeschakelde apparaten, wanneer het schema is uitgeschakeld. Tik op de tegel om het schema in of uit te schakelen.",
+    "de": "Virtueller Thermostat: Die Kachel des Geräts wird jetzt wie bei anderen ausgeschalteten Geräten grau dargestellt, wenn sein Zeitplan deaktiviert ist. Ein Tippen auf die Kachel schaltet den Zeitplan ein oder aus."
+  },
   "2.16.1": {
     "en": "Clearer store description: ThermoPlan controls heating, air conditioning and fans directly, without Flows. Settings page buttons and error messages now always follow the Homey language. No change in behaviour.",
     "fr": "Description du store clarifiée : ThermoPlan pilote directement le chauffage, la climatisation et la ventilation, sans Flow. Les boutons de la page de réglages et les messages d’erreur suivent désormais toujours la langue de Homey. Aucun changement de fonctionnement.",
@@ -106,5 +112,47 @@
   "2.0.0": {
     "en": "Complete rewrite for Homey SDK 3: air conditioning and fan schedules, summer/winter seasons, French translation.",
     "fr": "Réécriture complète pour le SDK 3 de Homey : programmes de climatisation et de ventilation, saisons été/hiver, traduction française."
+  },
+  "2.16.3": {
+    "en": "Air conditioners switched off or changed outside ThermoPlan (Flow, remote, another app) are put back after 30 seconds when their schedule needs them (at most 4 times per hour, then a notification). New warning for Flows that control the same devices as ThermoPlan (Settings tab and notification). New “Log” tab: what ThermoPlan did, and why.",
+    "fr": "Les climatiseurs éteints ou modifiés en dehors de ThermoPlan (Flow, télécommande, autre application) sont remis en état au bout de 30 secondes quand leur programme les demande (4 fois par heure au plus, puis une notification). Nouvel avertissement pour les Flows qui pilotent les mêmes appareils que ThermoPlan (onglet Réglages et notification). Nouvel onglet « Journal » : ce que ThermoPlan a fait, et pourquoi.",
+    "nl": "Airco's die buiten ThermoPlan worden uitgezet of gewijzigd (Flow, afstandsbediening, andere app) worden na 30 seconden hersteld als hun schema ze nodig heeft (maximaal 4 keer per uur, daarna een melding). Nieuwe waarschuwing voor Flows die dezelfde apparaten aansturen als ThermoPlan (tabblad Instellingen en melding). Nieuw tabblad “Logboek”: wat ThermoPlan deed, en waarom.",
+    "de": "Klimageräte, die außerhalb von ThermoPlan ausgeschaltet oder geändert werden (Flow, Fernbedienung, andere App), werden nach 30 Sekunden wiederhergestellt, wenn ihr Zeitplan sie benötigt (höchstens 4 Mal pro Stunde, danach eine Benachrichtigung). Neue Warnung für Flows, die dieselben Geräte wie ThermoPlan steuern (Registerkarte Einstellungen und Benachrichtigung). Neue Registerkarte „Protokoll“: was ThermoPlan getan hat und warum."
+  },
+  "2.17.0": {
+    "en": "New “Comfort” options per schedule: early start (ThermoPlan learns how fast the room warms up or cools down and starts in time for the slot), powerful mode for air conditioners when the room is far from the set point, and the choice to respect an air conditioner switched off by hand until the next slot. Silent room sensors (no reading for a set time) are left out of the average.",
+    "fr": "Nouvelles options « Confort » par programme : démarrage anticipé (ThermoPlan apprend à quelle vitesse la pièce chauffe ou se refroidit et démarre à temps pour la plage), mode puissant des climatiseurs quand la pièce est loin de la consigne, et choix de respecter une clim éteinte à la main jusqu’à la plage suivante. Les sondes de pièce muettes (sans mesure depuis une durée réglable) sont écartées de la moyenne.",
+    "nl": "Nieuwe “Comfort”-opties per schema: vroege start (ThermoPlan leert hoe snel de ruimte opwarmt of afkoelt en start op tijd voor het tijdvak), krachtige modus voor airco's als de ruimte ver van de instelwaarde is, en de keuze om een met de hand uitgezette airco te respecteren tot het volgende tijdvak. Stille ruimtesensoren (geen meting sinds een instelbare tijd) worden uit het gemiddelde gelaten.",
+    "de": "Neue „Komfort“-Optionen pro Zeitplan: vorzeitiger Start (ThermoPlan lernt, wie schnell sich der Raum aufheizt oder abkühlt, und startet rechtzeitig für das Zeitfenster), Powermodus für Klimageräte, wenn der Raum weit vom Sollwert entfernt ist, und die Wahl, ein von Hand ausgeschaltetes Klimagerät bis zum nächsten Zeitfenster zu respektieren. Stumme Raumsensoren (keine Messung seit einer einstellbaren Zeit) werden aus dem Durchschnitt genommen."
+  },
+  "3.0.0": {
+    "en": "Air conditioner first: in mild weather the air conditioner heats alone and radiators only help when the room is far from the set point. Empty room: the set point is lowered when the presence sensors have seen nobody for a while, and comes back as soon as someone walks in. Energy used per schedule (today, 7 and 31 days) from the devices' meters. “Add” button to import schedules without replacing the existing ones. Long buttons now wrap on narrow screens.",
+    "fr": "Clim d’abord : par temps doux, la clim chauffe seule et les radiateurs ne viennent en renfort que si la pièce est loin de la consigne. Pièce vide : la consigne baisse quand les détecteurs de présence n’ont vu personne depuis un moment, et revient dès que quelqu’un entre. Consommation par programme (aujourd’hui, 7 et 31 jours) d’après les compteurs des appareils. Bouton « Ajouter » pour importer des programmes sans remplacer les existants. Les boutons longs passent à la ligne sur les écrans étroits.",
+    "nl": "Eerst de airco: bij zacht weer verwarmt de airco alleen en vullen radiatoren alleen aan als de ruimte ver van de instelwaarde is. Lege ruimte: de instelwaarde daalt als de aanwezigheidssensoren een tijd niemand hebben gezien, en komt terug zodra iemand binnenkomt. Verbruik per schema (vandaag, 7 en 31 dagen) op basis van de meters van de apparaten. Knop “Toevoegen” om schema's te importeren zonder de bestaande te vervangen. Lange knoppen lopen door op smalle schermen.",
+    "de": "Zuerst Klimagerät: Bei mildem Wetter heizt das Klimagerät allein, Heizkörper unterstützen nur, wenn der Raum weit vom Sollwert entfernt ist. Leerer Raum: Der Sollwert sinkt, wenn die Präsenzmelder eine Weile niemanden erkannt haben, und kehrt zurück, sobald jemand den Raum betritt. Verbrauch pro Zeitplan (heute, 7 und 31 Tage) aus den Zählern der Geräte. Schaltfläche „Hinzufügen“, um Zeitpläne zu importieren, ohne die vorhandenen zu ersetzen. Lange Schaltflächen brechen auf schmalen Bildschirmen um."
+  },
+  "3.0.1": {
+    "en": "Filter and sort bar above the schedule list (Overview and Schedules tabs), as in Global Scheduler: show only one type or the schedules of one device, sort by type, creation order, name, device or active first. The choice is remembered.",
+    "fr": "Barre de filtre et de tri au-dessus de la liste des programmes (onglets Aperçu et Programmes), comme dans Global Scheduler : n’afficher qu’un type ou les programmes d’un appareil, trier par type, ordre de création, nom, appareil ou actifs d’abord. Le choix est mémorisé.",
+    "nl": "Filter- en sorteerbalk boven de lijst met schema's (tabbladen Overzicht en Schema's), zoals in Global Scheduler: toon alleen één type of de schema's van één apparaat, sorteer op type, volgorde van aanmaken, naam, apparaat of actieve eerst. De keuze wordt onthouden.",
+    "de": "Filter- und Sortierleiste über der Liste der Zeitpläne (Registerkarten Übersicht und Zeitpläne), wie in Global Scheduler: nur einen Typ oder die Zeitpläne eines Geräts anzeigen, nach Typ, Erstellungsreihenfolge, Name, Gerät oder aktive zuerst sortieren. Die Auswahl wird gespeichert."
+  },
+  "3.1.0": {
+    "en": "Works with UserPlan: a schedule can follow the occupants (working from home, home, away, asleep, awake, on holiday), e.g. heat the office only when someone works from home, otherwise 16°. Works with SeasonPlan: new “SeasonPlan” season (real season from weather dates and temperatures, heatwave → cooling), and cooling or fan schedules “only during a heatwave” or “never during a heatwave”. Fix: the “Air conditioner first” switch now works independently of “Nobody home”.",
+    "fr": "Fonctionne avec UserPlan : un programme peut suivre les habitants (télétravail, présent, absent, endormi, réveillé, en congés), par exemple chauffer le bureau seulement en télétravail, sinon 16°. Fonctionne avec SeasonPlan : nouvelle saison « SeasonPlan » (saison réelle selon les dates météo et les températures, canicule → climatisation) et programmes de clim ou de ventilation « seulement en canicule » ou « jamais en canicule ». Correctif : l’interrupteur « Clim d’abord » ne se confond plus avec « Personne à la maison ».",
+    "nl": "Werkt met UserPlan: een schema kan de bewoners volgen (thuiswerken, thuis, afwezig, in slaap, wakker, met vakantie), bijvoorbeeld het kantoor alleen verwarmen bij thuiswerken, anders 16°. Werkt met SeasonPlan: nieuw seizoen “SeasonPlan” (echt seizoen volgens weerdata en temperaturen, hittegolf → koeling) en koel- of ventilatieschema's “alleen tijdens een hittegolf” of “nooit tijdens een hittegolf”. Correctie: de schakelaar “Eerst de airco” werkt nu los van “Niemand thuis”.",
+    "de": "Funktioniert mit UserPlan: Ein Zeitplan kann den Bewohnern folgen (Homeoffice, zu Hause, abwesend, schlafend, wach, im Urlaub), z. B. das Büro nur im Homeoffice heizen, sonst 16°. Funktioniert mit SeasonPlan: neue Jahreszeit „SeasonPlan“ (tatsächliche Jahreszeit nach Wetterdaten und Temperaturen, Hitzewelle → Kühlung) und Kühl- oder Lüftungszeitpläne „nur während einer Hitzewelle“ oder „nie während einer Hitzewelle“. Korrektur: Der Schalter „Zuerst Klimagerät“ funktioniert jetzt unabhängig von „Niemand zu Hause“."
+  },
+  "3.1.1": {
+    "en": "The Overview suggests the free companion apps UserPlan and SeasonPlan when they are not installed (Install buttons, can be hidden). ThermoPlan keeps working without them.",
+    "fr": "L’Aperçu propose les applications gratuites UserPlan et SeasonPlan quand elles ne sont pas installées (boutons Installer, carte masquable). ThermoPlan fonctionne aussi sans elles.",
+    "nl": "Het Overzicht stelt de gratis apps UserPlan en SeasonPlan voor als ze niet geïnstalleerd zijn (knoppen Installeren, kan worden verborgen). ThermoPlan werkt ook zonder.",
+    "de": "Die Übersicht schlägt die kostenlosen Begleit-Apps UserPlan und SeasonPlan vor, wenn sie nicht installiert sind (Schaltflächen „Installieren“, ausblendbar). ThermoPlan funktioniert auch ohne sie."
+  },
+  "3.1.2": {
+    "en": "Clearer Flow card titles for away mode, shorter app description and new images. No change in how the app works.",
+    "fr": "Titres des cartes Flow du mode absence plus clairs, description de l’app raccourcie et nouvelles images. Aucun changement de fonctionnement.",
+    "nl": "Duidelijkere titels voor de Flow-kaarten van de afwezigheidsmodus, kortere app-beschrijving en nieuwe afbeeldingen. Geen wijziging in de werking.",
+    "de": "Klarere Titel der Flow-Karten für den Abwesenheitsmodus, kürzere App-Beschreibung und neue Bilder. Keine Änderung der Funktionsweise."
   }
 }

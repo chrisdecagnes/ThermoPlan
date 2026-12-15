@@ -1,9 +1,9 @@
 {
   "title": {
-    "en": "The mode is !{{|not}}...",
+    "en": "The mode !{{is|is not}}...",
     "fr": "Le mode !{{est|n’est pas}}...",
-    "nl": "De modus is !{{|niet}}...",
-    "de": "Der Modus ist !{{|nicht}}..."
+    "nl": "De modus !{{is|is niet}}...",
+    "de": "Der Modus !{{ist|ist nicht}}..."
   },
   "titleFormatted": {
     "en": "The mode !{{is|is not}} [[mode]]",

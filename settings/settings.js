@@ -17,7 +17,7 @@
   };
 
   const MODE_IDS = [0, 1, 2, 3, 4, 5];
-  const SEASON_SETTINGS = ['auto', 'outdoor', 'heating', 'cooling', 'off'];
+  const SEASON_SETTINGS = ['auto', 'outdoor', 'seasonplan', 'heating', 'cooling', 'off'];
   const OVERRIDE_KEYS = [['DayAtHome', 1], ['DayAway', 2], ['Sleep', 3], ['Holiday', 4], ['OutOfSeason', 5]];
   const ICON = { heating: '🔥', cooling: '❄️', fan: '🌀' };
   const ZONES_SENSOR = 'zones'; // « Moyenne des sondes des zones du programme »
@@ -123,12 +123,13 @@
   // ===================================================================== Onglets
   function showTab(name, skipLoad) {
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
-    ['overview', 'plans', 'options'].forEach((n) => $(`tab-${n}`).classList.toggle('hidden', n !== name));
+    ['overview', 'plans', 'options', 'journal'].forEach((n) => $(`tab-${n}`).classList.toggle('hidden', n !== name));
     if (name !== 'plans') $('tp').className = '';
     if (skipLoad) return;
     if (name === 'overview') loadOverview();
     if (name === 'plans') showPlanList();
     if (name === 'options') loadOptions();
+    if (name === 'journal') loadJournal();
   }
 
   // ===================================================================== Aperçu
@@ -177,6 +178,8 @@
     if (!plan.enabled) sub = __('settings.plan.badge_disabled');
     else if (st && st.source === 'away') sub = __('settings.plan.away_card');
     else if (st && st.windowStopped && st.windowStopped.length) sub = __('settings.plan.window_stopped', { names: st.windowStopped.join(', ') });
+    else if (st && !st.inSeason && st.outOfHeat) sub = __(plan.heat === 'only' ? 'settings.plan.heat_waiting' : 'settings.plan.heat_suspended');
+    else if (st && st.source === 'occupants') sub = __('settings.occupants.card', { value: st.action ? describeAction(st.action) : '–' });
     else if (st && !st.inSeason) sub = `${__('settings.plan.badge_season')} · ${__('settings.plan.status_season', { season: __(`settings.plan.season_word_${type === 'heating' ? 'heating' : 'cooling'}`) })}`;
     else if (st && st.source === 'manual') sub = __(`thermostat_mode.${st.thermostatMode}`);
     else if (st && st.source && st.source.startsWith('mode:')) sub = __('settings.overview.by_mode', { mode: __(`modes.${s.mode}`) });
@@ -187,6 +190,8 @@
     }
     const rt = roomText(st, type);
     if (rt && plan.enabled) sub = `${sub} · ${rt}`;
+    const extras = comfortStatus(st);
+    if (extras && plan.enabled) sub = `${sub} · ${extras}`;
     const toggle = el('input', { type: 'checkbox', class: 'switch', onclick: (ev) => ev.stopPropagation() });
     toggle.checked = plan.enabled;
     toggle.addEventListener('change', async () => {
@@ -214,7 +219,11 @@
     return el('div', { class: `pcard ${type}${active ? '' : ' dimmed'}`, onclick: () => { showTab('plans', true); openPlan(plan.id); } }, [
       el('div', { class: 'top' }, [
         el('span', { class: 'badge', text: ICON[type] }),
-        el('div', { class: 'main' }, [el('div', { class: 'name', text: plan.name }), el('div', { class: 'sub', text: sub })]),
+        el('div', { class: 'main' }, [
+          el('div', { class: 'name', text: plan.name }),
+          el('div', { class: 'sub', text: sub }),
+          st && st.energy ? el('div', { class: 'sub energy', text: energyText(st.energy) }) : null,
+        ]),
         active && st.action ? el('div', { class: 'big', text: st.action.kind === 'temperature' ? fmtTemp(st.action.value) : describeAction(st.action) }) : null,
         toggle,
       ]),
@@ -239,7 +248,7 @@
 
     const seasons = $('season-chips');
     seasons.innerHTML = '';
-    const SEASON_ICON = { auto: '📅', outdoor: '🌡️', heating: '🔥', cooling: '☀️', off: '🌤️' };
+    const SEASON_ICON = { auto: '📅', outdoor: '🌡️', seasonplan: '🌦', heating: '🔥', cooling: '☀️', off: '🌤️' };
     SEASON_SETTINGS.forEach((v) => seasons.appendChild(el('button', {
       class: `chip${s.seasonSetting === v ? ' sel' : ''}`,
       text: `${SEASON_ICON[v]} ${__(`settings.season_short.${v}`)}`,
@@ -253,6 +262,12 @@
     })));
 
     $('season-info').textContent = __('settings.overview.season_now', { season: __(`seasons.${s.season}`), time: s.localTime });
+    if (s.seasonSetting === 'seasonplan') { // 3.1.0
+      const sp = s.companions && s.companions.seasonPlan;
+      $('season-info').textContent += ` · ${sp && sp.season
+        ? __('settings.overview.seasonplan_now', { season: __(`settings.seasonplan.${sp.season}`) }) + (sp.heatwave ? ` · 🔥 ${__('settings.seasonplan.heatwave')}` : '')
+        : __('settings.overview.seasonplan_missing')}`;
+    }
     renderOutdoor(s);
     const aw = s.away || {};
     const awayBox = $('away-info');
@@ -261,14 +276,19 @@
     else if (aw.pending) awayText = __('settings.overview.away_pending', { time: formatDate(new Date(aw.pending).toISOString()) });
     awayBox.textContent = awayText;
     awayBox.classList.toggle('hidden', !awayText);
+    // 2.16.3 : Flows qui pilotent aussi les appareils de ThermoPlan
+    const fl = s.flows && Array.isArray(s.flows.conflicts) ? s.flows.conflicts : [];
+    const flowsBox = $('flows-info');
+    flowsBox.textContent = fl.length ? __('settings.flows.banner', { count: fl.length }) : '';
+    flowsBox.classList.toggle('hidden', !fl.length);
+    flowsBox.onclick = fl.length ? () => showTab('options') : null;
     $('next-info').textContent = __('settings.overview.next', { date: formatDate(s.nextChange) });
     $('app-version').textContent = s.version ? `ThermoPlan v${s.version}` : '';
     $('tp').className = `type-${s.season === 'cooling' ? 'cooling' : 'heating'}`;
 
-    const box = $('overview-plans');
-    box.innerHTML = '';
-    if (!state.plans.length) box.appendChild(el('div', { class: 'card empty-state', text: __('settings.plans.empty') }));
-    sortPlans(state.plans).forEach((p) => box.appendChild(planCard(p, s.plans.find((x) => x.id === p.id), s)));
+    renderCompanionsHint(s);
+    const drawPlans = () => fillPlanList($('overview-plans'), $('overview-filter'), s, drawPlans);
+    drawPlans();
 
     const devs = $('overview-devices');
     devs.innerHTML = '';
@@ -422,6 +442,107 @@
     return [...list].sort((a, b) => (order[a.type] - order[b.type]) || a.name.localeCompare(b.name));
   }
 
+  // ===================================================================== 3.0.1 : filtre / tri des programmes
+  // (Aperçu et onglet Programmes, comme dans Global Scheduler ; choix mémorisé sur cet appareil)
+  const SORTS = ['type', 'order', 'name', 'device', 'active'];
+  const TYPES = ['heating', 'cooling', 'fan'];
+  const view = { filter: '', sort: 'type' };
+  try {
+    view.filter = localStorage.getItem('tp.filter') || '';
+    const so = localStorage.getItem('tp.sort');
+    if (SORTS.includes(so)) view.sort = so;
+  } catch (e) { /* stockage indisponible */ }
+  function rememberView() {
+    try { localStorage.setItem('tp.filter', view.filter); localStorage.setItem('tp.sort', view.sort); } catch (e) { /* ignoré */ }
+  }
+
+  /** Appareils pilotés par un programme (appareils choisis + appareils compatibles des zones cochées). */
+  function planDeviceIds(plan) {
+    const ids = new Set(plan.devices || []);
+    const zones = new Set(plan.zones || []);
+    return state.devices.filter((d) => (ids.has(d.id) || zones.has(d.zone)) && supports(d, plan.type)).map((d) => d.id);
+  }
+
+  function planIsActive(plan, s) {
+    const st = s && s.plans ? s.plans.find((x) => x.id === plan.id) : null;
+    return !!(plan.enabled && st && st.enabled && st.inSeason && st.source !== 'manual' && st.source !== 'away');
+  }
+
+  /** Programmes affichés selon le filtre et le tri choisis. */
+  function visiblePlans(s) {
+    const f = view.filter;
+    let list = state.plans;
+    if (f.startsWith('type:')) list = list.filter((p) => p.type === f.slice(5));
+    else if (f.startsWith('dev:')) list = list.filter((p) => planDeviceIds(p).includes(f.slice(4)));
+    const firstDev = (p) => {
+      const d = state.devices.find((x) => x.id === planDeviceIds(p)[0]);
+      return d ? d.name : '\uffff';
+    };
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    switch (view.sort) {
+      case 'order': return [...list];
+      case 'name': return [...list].sort(byName);
+      case 'device': return [...list].sort((a, b) => firstDev(a).localeCompare(firstDev(b)) || byName(a, b));
+      case 'active': return [...list].sort((a, b) => (planIsActive(b, s) - planIsActive(a, s)) || byName(a, b));
+      default: return sortPlans(list);
+    }
+  }
+
+  /** Barre « filtre + tri » au-dessus d'une liste de programmes ; onChange redessine la liste. */
+  function filterBar(box, onChange) {
+    box.innerHTML = '';
+    if (!state.plans.length) return;
+    const n = state.plans.length;
+    const types = TYPES.filter((t) => state.plans.some((p) => p.type === t));
+    const count = new Map();
+    state.plans.forEach((p) => planDeviceIds(p).forEach((id) => count.set(id, (count.get(id) || 0) + 1)));
+    const used = state.devices.filter((d) => count.has(d.id)).sort((a, b) => a.name.localeCompare(b.name));
+    const valid = !view.filter || types.some((t) => view.filter === `type:${t}`) || used.some((d) => view.filter === `dev:${d.id}`);
+    if (!valid) { view.filter = ''; rememberView(); }
+
+    const sel = el('select', { class: `filter${view.filter ? ' on' : ''}`, title: __('settings.filter.filter_title') }, [
+      el('option', { value: '', text: `🔎 ${__('settings.filter.all', { count: n })}` }),
+      types.length > 1 ? el('optgroup', { label: __('settings.filter.by_type') }, types.map((t) => el('option', {
+        value: `type:${t}`, selected: view.filter === `type:${t}`,
+        text: `${ICON[t]} ${__(`settings.filter.type_${t}`)} (${state.plans.filter((p) => p.type === t).length})`,
+      }))) : null,
+      used.length ? el('optgroup', { label: __('settings.filter.by_device') }, used.map((d) => {
+        const t = d.fan ? 'fan' : (d.ac ? 'cooling' : 'heating');
+        return el('option', {
+          value: `dev:${d.id}`, selected: view.filter === `dev:${d.id}`,
+          text: `${ICON[t]} ${d.name}${d.zoneName ? ` · ${d.zoneName}` : ''} (${count.get(d.id)})`,
+        });
+      })) : null,
+    ]);
+    sel.value = view.filter;
+    sel.addEventListener('change', () => { view.filter = sel.value; rememberView(); onChange(); });
+    const sort = el('select', { class: 'sort', title: __('settings.filter.sort_title') }, SORTS.map((k) => el('option', {
+      value: k, selected: view.sort === k, text: `↕ ${__(`settings.filter.sort_${k}`)}`,
+    })));
+    sort.value = view.sort;
+    sort.addEventListener('change', () => { view.sort = sort.value; rememberView(); onChange(); });
+    box.append(sel, sort);
+    if (view.filter) {
+      box.appendChild(el('button', {
+        class: 'clear', text: '✕', title: __('settings.filter.clear'),
+        onclick: () => { view.filter = ''; rememberView(); onChange(); },
+      }));
+    }
+  }
+
+  /** Remplit une liste de programmes (cartes) en tenant compte du filtre / tri. */
+  function fillPlanList(box, filterBox, s, redraw) {
+    filterBar(filterBox, redraw);
+    box.innerHTML = '';
+    if (!state.plans.length) {
+      box.appendChild(el('div', { class: 'card empty-state', text: __('settings.plans.empty') }));
+      return;
+    }
+    const list = visiblePlans(s);
+    if (!list.length) box.appendChild(el('div', { class: 'card empty-state', text: __('settings.filter.none') }));
+    list.forEach((p) => box.appendChild(planCard(p, s.plans.find((x) => x.id === p.id), s)));
+  }
+
   // ===================================================================== Liste des programmes
   async function loadDevices(refresh) {
     const r = await api('GET', `/devices${refresh ? '?refresh=1' : ''}`);
@@ -429,6 +550,7 @@
     state.zones = r.zones || [];
     state.sensors = r.sensors || [];
     state.contacts = r.contacts || [];
+    state.occupancy = r.occupancy || [];
   }
 
   async function showPlanList() {
@@ -443,10 +565,8 @@
       toast(errorMessage(e), true);
       return;
     }
-    const list = $('plan-list');
-    list.innerHTML = '';
-    if (!state.plans.length) list.appendChild(el('div', { class: 'card empty-state', text: __('settings.plans.empty') }));
-    sortPlans(state.plans).forEach((p) => list.appendChild(planCard(p, state.status.plans.find((x) => x.id === p.id), state.status)));
+    const draw = () => fillPlanList($('plan-list'), $('plan-filter'), state.status, draw);
+    draw();
   }
 
   async function newPlan(type) {
@@ -568,8 +688,10 @@
     renderSlots();
     renderWeek();
     renderPresence();
+    renderOccupants();
     renderWindow();
     renderRoom();
+    renderComfort();
     renderOverrides();
     renderTargets();
   }
@@ -588,6 +710,9 @@
     } else if (!st.enabled) {
       label = __('settings.plan.badge_disabled');
       msg = __('settings.plan.status_disabled');
+    } else if (!st.inSeason && st.outOfHeat) {
+      label = __('settings.plan.badge_season');
+      msg = __(p.heat === 'only' ? 'settings.plan.heat_waiting' : 'settings.plan.heat_suspended');
     } else if (!st.inSeason) {
       label = __('settings.plan.badge_season');
       msg = __('settings.plan.status_season', { season: __(`settings.plan.season_word_${p.type === 'heating' ? 'heating' : 'cooling'}`) });
@@ -599,6 +724,10 @@
       cls = 'manual';
       label = __('settings.plan.window_title');
       msg = __('settings.plan.window_stopped', { names: st.windowStopped.join(', ') });
+    } else if (st.source === 'occupants') {
+      cls = 'manual';
+      label = __('settings.occupants.badge');
+      msg = __('settings.occupants.card', { value: st.action ? describeAction(st.action) : '–' });
     } else if (st.source === 'manual') {
       cls = 'manual';
       label = __('settings.plan.badge_manual');
@@ -612,6 +741,14 @@
     }
     const rt = roomText(st, p.type);
     if (rt) msg = msg ? `${msg} · ${rt}` : rt;
+    if (st && st.preheat) msg = `${msg} · ${__('settings.comfort.preheat_active', { value: fmtTemp(st.preheat.target), time: formatTime(st.preheat.at) })}`;
+    if (st && st.boost) msg = `${msg} · ${__('settings.comfort.boost_active')}`;
+    const extras = comfortStatus(st);
+    if (extras) msg = `${msg} · ${extras}`;
+    if (st && st.energy) msg = `${msg} · ${energyText(st.energy)}`;
+    if (st && st.held && st.held.length) {
+      msg = `${msg} · ${__('settings.comfort.held', { names: st.held.map((h) => h.name).join(', '), time: formatTime(h0(st.held)) })}`;
+    }
     badge.className = `pill ${cls}`;
     badge.textContent = label;
     text.textContent = msg;
@@ -645,6 +782,22 @@
         onclick: () => { p.season = v; markDirty(); renderPeriod(); },
       }));
     });
+    // 3.1.0 : canicule (climatisation / ventilation)
+    $('p-heat-row').classList.toggle('hidden', p.type === 'heating');
+    if (p.type !== 'heating') {
+      const hb = $('p-heat');
+      hb.innerHTML = '';
+      [['', 'heat_any'], ['only', 'heat_only'], ['never', 'heat_never']].forEach(([v, k]) => hb.appendChild(el('button', {
+        class: `chip${(p.heat || '') === v ? ' sel' : ''}`,
+        text: __(`settings.plan.${k}`),
+        onclick: () => { if (v) p.heat = v; else delete p.heat; markDirty(); renderPeriod(); },
+      })));
+      const sp = state.status && state.status.companions && state.status.companions.seasonPlan;
+      let t = p.heat ? __(`settings.plan.${p.heat === 'only' ? 'heat_only' : 'heat_never'}_text`) : '';
+      if (p.heat && !sp) t = `${t} ${__('settings.plan.heat_no_seasonplan')}`;
+      else if (p.heat && sp) t = `${t} ${__(sp.heatwave ? 'settings.plan.heat_now_on' : 'settings.plan.heat_now_off')}`;
+      $('p-heat-text').textContent = t.trim();
+    }
     const current = state.status ? __(`settings.plan.season_word_${state.status.season}`) : '?';
     $('p-period-text').textContent = (p.season || 'default') === 'always'
       ? __('settings.plan.period_text_always')
@@ -1004,6 +1157,13 @@
     return { all, auto: others.length ? others : all };
   }
 
+  /** Durée depuis la dernière mesure d'une sonde (« 5 h », « 2 j »). */
+  function staleAge(s) {
+    if (!s.lastUpdate) return '?';
+    const h = (Date.now() - s.lastUpdate) / 3600000;
+    return h >= 48 ? __('settings.comfort.days', { n: Math.floor(h / 24) }) : __('settings.comfort.hours', { n: Math.max(1, Math.floor(h)) });
+  }
+
   /** Sondes réellement utilisées : cochées à la main, sinon choix automatique. */
   function zoneSensorsOfPlan() {
     const picked = state.plan.room && Array.isArray(state.plan.room.zoneSensors) ? state.plan.room.zoneSensors : null;
@@ -1046,7 +1206,8 @@
         markDirty();
         renderRoom();
       });
-      const extra = [s.zoneName, typeof s.temperature === 'number' ? fmtTemp(s.temperature) : '', s.own ? __('settings.plan.room_zones_own') : '']
+      const extra = [s.zoneName, typeof s.temperature === 'number' ? fmtTemp(s.temperature) : '', s.own ? __('settings.plan.room_zones_own') : '',
+        s.stale ? `⚠️ ${__('settings.comfort.stale_short', { age: staleAge(s) })}` : '']
         .filter(Boolean).join(' · ');
       box.appendChild(el('label', {}, [cb, s.name, el('span', { class: 'zone-hint', text: extra })]));
     });
@@ -1077,7 +1238,8 @@
     const now = $('r-now');
     now.innerHTML = '';
     if (byZones) {
-      const used = zoneSensorsOfPlan();
+      const usedAll = zoneSensorsOfPlan();
+      const used = usedAll.filter((s) => !s.stale);
       const temps = used.map((s) => s.temperature).filter((v) => typeof v === 'number');
       const names = used.map((s) => (typeof s.temperature === 'number' ? `${s.name} ${fmtTemp(s.temperature)}` : s.name)).join(', ');
       const custom = Array.isArray(p.room.zoneSensors);
@@ -1086,9 +1248,14 @@
       else if (!temps.length) main = __('settings.plan.room_zones_wait', { names });
       else main = __('settings.plan.room_zones_now', { value: fmtTemp(Math.round((temps.reduce((a, b) => a + b, 0) / temps.length) * 10) / 10), names });
       now.append(main, el('br'), el('small', { text: __(custom ? 'settings.plan.room_zones_custom_hint' : 'settings.plan.room_zones_hint') }));
+      const stale = usedAll.filter((s) => s.stale);
+      if (stale.length) {
+        now.append(el('br'), el('span', { class: 'warn', text: `⚠️ ${__('settings.comfort.stale_list', { names: stale.map((s) => `${s.name} (${staleAge(s)})`).join(', ') })}` }));
+      }
     } else {
       const sensor = list.find((s) => s.id === cur);
       now.textContent = sensor && typeof sensor.temperature === 'number' ? __('settings.plan.room_now', { value: fmtTemp(sensor.temperature) }) : '';
+      if (sensor && sensor.stale) now.textContent = `⚠️ ${__('settings.comfort.stale_one', { age: staleAge(sensor) })}`;
     }
     // radiateurs on/off sans sonde choisie : explication et moyenne des zones utilisée
     if (!cur && p.type === 'heating' && editedDevices().some((d) => d.switchHeater)) {
@@ -1189,7 +1356,255 @@
     return state.devices.filter((d) => supports(d, p.type) && ((p.devices || []).includes(d.id) || (p.zones || []).includes(d.zone)));
   }
 
+  // ----------------------------------------------------------- Confort (2.17.0)
+  function formatTime(ms) {
+    if (!ms) return '–';
+    try {
+      return new Date(ms).toLocaleTimeString(__('settings.locale') || 'fr-FR', {
+        timeZone: state.status ? state.status.timezone : undefined, hour: '2-digit', minute: '2-digit',
+      });
+    } catch (e) {
+      return new Date(ms).toTimeString().slice(0, 5);
+    }
+  }
+  const h0 = (held) => Math.min(...held.map((h) => h.until));
+
+  /** 3.0.0 : pièce vide, priorité clim / radiateurs. */
+  function comfortStatus(st) {
+    if (!st) return '';
+    const out = [];
+    if (st.vacant) out.push(__('settings.comfort.vacant_active'));
+    if (st.priority === 'ac') out.push(__('settings.comfort.priority_ac_active'));
+    else if (st.priority === 'backup') out.push(__('settings.comfort.priority_backup_active'));
+    return out.join(' · ');
+  }
+
+  function fmtKwh(v) {
+    return `${num(v >= 10 ? Math.round(v) : Math.round(v * 10) / 10)} kWh`;
+  }
+
+  function energyText(e) {
+    return __('settings.energy.line', { today: fmtKwh(e.today), week: fmtKwh(e.week), month: fmtKwh(e.month) });
+  }
+
+  /** Stepper générique (valeur, bornes, pas, affichage). */
+  function numStepper(value, min, max, step, show, onChange) {
+    const set = (d) => {
+      const v = Math.min(max, Math.max(min, Math.round((Number(value) + d) / step) * step));
+      onChange(Math.round(v * 10) / 10);
+    };
+    return el('div', { class: 'stepper' }, [
+      el('button', { class: 'sbtn', text: '−', onclick: () => set(-step) }),
+      el('span', { class: 'sval', text: show(value) }),
+      el('button', { class: 'sbtn', text: '+', onclick: () => set(step) }),
+    ]);
+  }
+
+  /** Détecteurs de présence des zones du programme (et ceux cochés à la main). */
+  function occupancyCandidates() {
+    const zones = new Set((zoneCandidates().all || []).map((x) => x.zone));
+    const p = state.plan;
+    (p.zones || []).forEach((z) => zones.add(z));
+    (p.devices || []).forEach((id) => {
+      const d = state.devices.find((x) => x.id === id);
+      if (d && d.zone) zones.add(d.zone);
+    });
+    const picked = p.vacancy && Array.isArray(p.vacancy.sensors) ? p.vacancy.sensors : [];
+    return (state.occupancy || []).filter((o) => zones.has(o.zone) || picked.includes(o.id));
+  }
+
+  function renderVacancyPriority(st) {
+    const p = state.plan;
+    const devs = editedDevices();
+
+    // priorité clim / radiateurs : chauffage, avec au moins une clim et un autre appareil
+    const canPrio = p.type === 'heating' && devs.some((d) => d.ac) && devs.some((d) => !d.ac);
+    $('pr-block').classList.toggle('hidden', !canPrio && !(p.priority && p.priority.enabled));
+    const pr = p.priority || { enabled: false, outdoor: 5, backup: 1.5 };
+    $('pi-enabled').checked = pr.enabled === true;
+    $('pi-body').classList.toggle('hidden', !pr.enabled);
+    const po = $('pr-outdoor');
+    po.innerHTML = '';
+    po.appendChild(numStepper(pr.outdoor, -15, 20, 1, fmtTemp, (v) => { p.priority = { ...pr, enabled: true, outdoor: v }; markDirty(); renderComfort(); }));
+    const pb = $('pr-backup');
+    pb.innerHTML = '';
+    pb.appendChild(numStepper(pr.backup, 0.5, 5, 0.5, fmtTemp, (v) => { p.priority = { ...pr, enabled: true, backup: v }; markDirty(); renderComfort(); }));
+    $('pr-info').textContent = __('settings.comfort.priority_hint', { outdoor: fmtTemp(pr.outdoor), backup: fmtTemp(pr.backup) });
+
+    // pièce vide : chauffage / climatisation
+    const va = p.vacancy || { enabled: false, delay: 30, reduction: 2 };
+    $('va-enabled').checked = va.enabled === true;
+    $('va-body').classList.toggle('hidden', !va.enabled);
+    const dl = $('va-delay');
+    dl.innerHTML = '';
+    [15, 30, 60, 120].forEach((m) => dl.appendChild(el('button', {
+      class: `chip${va.delay === m ? ' sel' : ''}`,
+      text: __('settings.plan.minutes', { m }),
+      onclick: () => { p.vacancy = { ...va, enabled: true, delay: m }; markDirty(); renderComfort(); },
+    })));
+    const rd = $('va-red');
+    rd.innerHTML = '';
+    rd.appendChild(numStepper(va.reduction, 0.5, 5, 0.5, fmtTemp, (v) => { p.vacancy = { ...va, enabled: true, reduction: v }; markDirty(); renderComfort(); }));
+    const cands = occupancyCandidates();
+    const picked = Array.isArray(va.sensors) && va.sensors.length ? va.sensors : null;
+    const box = $('va-sensors');
+    box.innerHTML = '';
+    if (!cands.length) box.appendChild(el('p', { class: 'warn', text: __('settings.comfort.vacancy_none') }));
+    else box.appendChild(el('label', { class: 'sub-title', text: __('settings.comfort.vacancy_sensors') }));
+    cands.forEach((o) => {
+      const cb = el('input', { type: 'checkbox' });
+      cb.checked = picked ? picked.includes(o.id) : true;
+      cb.addEventListener('change', () => {
+        const cur = (picked || cands.map((x) => x.id)).filter((id) => id !== o.id);
+        if (cb.checked) cur.push(o.id);
+        p.vacancy = { ...va, enabled: true, sensors: cur.length === cands.length && !picked ? undefined : cur };
+        if (!p.vacancy.sensors) delete p.vacancy.sensors;
+        markDirty();
+        renderComfort();
+      });
+      box.appendChild(el('label', {}, [cb, o.name, el('span', { class: 'zone-hint', text: o.zoneName || '' })]));
+    });
+    $('va-info').textContent = __(`settings.comfort.vacancy_hint_${p.type === 'cooling' ? 'cooling' : 'heating'}`, {
+      delay: va.delay, reduction: fmtTemp(va.reduction),
+    });
+    if (st && st.vacant) $('va-info').textContent += ` ${__('settings.comfort.vacant_now')}`;
+  }
+
+  function renderComfort() {
+    const p = state.plan;
+    const card = $('comfort-card');
+    if (p.type === 'fan') { card.classList.add('hidden'); return; }
+    card.classList.remove('hidden');
+    const st = state.status && state.status.plans.find((x) => x.id === p.id);
+    const devs = editedDevices();
+
+    // démarrage anticipé
+    const pa = p.preheat || { enabled: false, max: 60 };
+    $('pa-enabled').checked = pa.enabled === true;
+    $('pa-body').classList.toggle('hidden', !pa.enabled);
+    const maxBox = $('pa-max');
+    maxBox.innerHTML = '';
+    [30, 60, 90, 120, 180].forEach((m) => maxBox.appendChild(el('button', {
+      class: `chip${pa.max === m ? ' sel' : ''}`,
+      text: __('settings.plan.minutes', { m }),
+      onclick: () => { p.preheat = { ...pa, enabled: true, max: m }; markDirty(); renderComfort(); },
+    })));
+    const rate = st && st.learnedRate;
+    let info = __(`settings.comfort.preheat_hint_${p.type}`);
+    if (pa.enabled) {
+      info = rate
+        ? `${info} ${__('settings.comfort.preheat_rate', { value: num(Math.round(rate.rate * 10) / 10), n: rate.n })}`
+        : `${info} ${__('settings.comfort.preheat_learning')}`;
+    }
+    $('pa-info').textContent = info;
+
+    // boost : seulement si un climatiseur du programme a un mode puissant
+    const canBoost = devs.some((d) => d.boost);
+    $('bo-block').classList.toggle('hidden', !canBoost && !(p.boost && p.boost.enabled));
+    const bo = p.boost || { enabled: false, threshold: 2 };
+    $('bo-enabled').checked = bo.enabled === true;
+    $('bo-body').classList.toggle('hidden', !bo.enabled);
+    const th = $('bo-th');
+    th.innerHTML = '';
+    const step = (d) => {
+      const v = Math.min(5, Math.max(1, Math.round(((Number(bo.threshold) || 2) + d) * 2) / 2));
+      p.boost = { ...bo, enabled: true, threshold: v };
+      markDirty();
+      renderComfort();
+    };
+    th.appendChild(el('div', { class: 'stepper' }, [
+      el('button', { class: 'sbtn', text: '−', onclick: () => step(-0.5) }),
+      el('span', { class: 'sval', text: fmtTemp(bo.threshold) }),
+      el('button', { class: 'sbtn', text: '+', onclick: () => step(0.5) }),
+    ]));
+    $('bo-info').textContent = __(`settings.comfort.boost_hint_${p.type}`, { on: fmtTemp(bo.threshold), off: fmtTemp(bo.threshold / 2) });
+
+    // arrêt manuel : seulement s'il y a un climatiseur
+    const hasAc = devs.some((d) => d.ac);
+    $('ma-block').classList.toggle('hidden', !hasAc);
+    const manual = p.manual === 'respect' ? 'respect' : 'resume';
+    const chips = $('ma-chips');
+    chips.innerHTML = '';
+    [['resume', 'manual_resume'], ['respect', 'manual_respect']].forEach(([v, label]) => chips.appendChild(el('button', {
+      class: `chip${manual === v ? ' sel' : ''}`,
+      text: __(`settings.comfort.${label}`),
+      onclick: () => {
+        if (v === 'respect') p.manual = 'respect'; else delete p.manual;
+        markDirty();
+        renderComfort();
+      },
+    })));
+    $('ma-hint').textContent = __(`settings.comfort.${manual}_hint`);
+    renderVacancyPriority(st);
+  }
+
   // ----------------------------------------------------------- Personne à la maison (option du programme)
+  // ===================================================================== 3.1.0 : habitants (UserPlan)
+  const OCC_STATES = [['telework', '💻'], ['present', '🏠'], ['away', '🚶'], ['asleep', '😴'], ['awake', '☀️'], ['holiday', '🏖️']];
+  const defaultOccValue = (type) => (type === 'heating' ? { targetTemperature: 17 } : { off: true });
+
+  function renderOccupants() {
+    const p = state.plan;
+    const o = p.occupants && p.occupants.enabled ? p.occupants : null;
+    $('oc-enabled').checked = !!o;
+    $('oc-body').classList.toggle('hidden', !o);
+    if (!o) return;
+    const comp = (state.status && state.status.companions) || {};
+    const users = comp.users || null;
+    const redraw = () => { markDirty(); renderOccupants(); };
+
+    const ub = $('oc-users');
+    ub.innerHTML = '';
+    if (users) {
+      ub.appendChild(el('button', {
+        class: `chip${o.users.length ? '' : ' sel'}`, text: `👨‍👩‍👧 ${__('settings.occupants.everybody')}`,
+        onclick: () => { o.users = []; redraw(); },
+      }));
+      users.forEach((u) => ub.appendChild(el('button', {
+        class: `chip${o.users.includes(u.id) ? ' sel' : ''}`, text: u.name,
+        onclick: () => { o.users = o.users.includes(u.id) ? o.users.filter((x) => x !== u.id) : [...o.users, u.id]; redraw(); },
+      })));
+    }
+    const mb = $('oc-match');
+    mb.innerHTML = '';
+    mb.classList.toggle('hidden', !!users && o.users.length === 1);
+    [['any', 'match_any'], ['all', 'match_all']].forEach(([v, k]) => mb.appendChild(el('button', {
+      class: `chip small${o.match === v ? ' sel' : ''}`, text: __(`settings.occupants.${k}`),
+      onclick: () => { o.match = v; redraw(); },
+    })));
+    const sb = $('oc-state');
+    sb.innerHTML = '';
+    OCC_STATES.forEach(([k, ic]) => sb.appendChild(el('button', {
+      class: `chip${o.state === k ? ' sel' : ''}`, text: `${ic} ${__(`settings.occupants.state_${k}`)}`,
+      onclick: () => { o.state = k; redraw(); },
+    })));
+    const vb = $('oc-value');
+    vb.innerHTML = '';
+    if (!o.value) o.value = defaultOccValue(p.type);
+    vb.appendChild(stepper(o.value, p.type, () => renderOccupantsInfo(), true));
+    renderOccupantsInfo();
+    const warn = $('oc-warn');
+    warn.textContent = users ? '' : __('settings.occupants.no_userplan');
+    warn.classList.toggle('hidden', !!users);
+  }
+
+  function renderOccupantsInfo() {
+    const p = state.plan;
+    const o = p.occupants;
+    if (!o) return;
+    const users = (state.status && state.status.companions && state.status.companions.users) || [];
+    const names = o.users.map((id) => (users.find((u) => u.id === id) || {}).name).filter(Boolean);
+    const stateTxt = __(`settings.occupants.state_${o.state}`);
+    let who;
+    if (!names.length) who = __(o.match === 'all' ? 'settings.occupants.who_all' : 'settings.occupants.who_any');
+    else if (names.length === 1) who = __('settings.occupants.who_one', { name: names[0] });
+    else who = __(o.match === 'all' ? 'settings.occupants.who_names_all' : 'settings.occupants.who_names_any', { names: names.join(', ') });
+    let txt = __('settings.occupants.sentence', { who, state: stateTxt, value: describeValue(p.type, o.value) });
+    const st = state.status && state.status.plans.find((x) => x.id === p.id);
+    if (st && !dirty && st.occupants != null) txt += ` ${__(st.occupants ? 'settings.occupants.now_met' : 'settings.occupants.now_not_met')}`;
+    $('oc-info').textContent = txt;
+  }
+
   function renderPresence() {
     const p = state.plan;
     const pr = p.presence || { enabled: false, delay: 0, resume: true };
@@ -1516,12 +1931,15 @@
     ['o-ohours', 'outdoor_hours', 24, 'number'],
     ['o-hconf', 'heating_conflict', 'max', 'text'],
     ['o-cconf', 'cooling_conflict', 'min', 'text'],
+    ['o-spmid', 'seasonplan_mid', 'off', 'text'],
     ['o-nmode', 'notify_modechange', true, 'bool'],
     ['o-nseason', 'notify_seasonchange', true, 'bool'],
     ['o-nok', 'notify_settempsuccess', false, 'bool'],
     ['o-nerr', 'notify_settemperror', true, 'bool'],
     ['o-nwin', 'notify_window', true, 'bool'],
     ['o-naway', 'notify_away', true, 'bool'],
+    ['o-next', 'notify_external', true, 'bool'],
+    ['o-stale', 'sensor_stale_hours', 3, 'number'],
   ];
 
   function renderSensorSelect(current) {
@@ -1606,10 +2024,78 @@
         else $(id).value = v == null || v === '' ? def : v;
       }
       await loadAway();
+      renderCompanions();
+      loadFlows(false);
       await exportBackup();
     } catch (e) {
       toast(errorMessage(e), true);
     }
+  }
+
+  // ===================================================================== 3.1.1 : invitation à installer les applications compagnons
+  const COMPANION_APPS = [
+    { key: 'userplan', id: 'fr.cpistre.userplan', icon: '👥', missing: (c) => !(c.users && c.users.length) },
+    { key: 'seasonplan', id: 'fr.cpistre.seasonplan', icon: '🌦', missing: (c) => !c.seasonPlan },
+  ];
+  const storeUrl = (id) => `https://homey.app/a/${id}`;
+  function openUrl(url) {
+    try {
+      if (H && typeof H.openURL === 'function') { H.openURL(url); return; }
+    } catch (e) { /* repli */ }
+    window.open(url, '_blank');
+  }
+  /** Boutons « Installer » des applications compagnons absentes. */
+  function companionButtons(c) {
+    return COMPANION_APPS.filter((a) => a.missing(c)).map((a) => el('div', { class: 'companion' }, [
+      el('div', { class: 'main' }, [
+        el('div', { class: 'title', text: `${a.icon} ${__(`settings.companions.${a.key}_name`)}` }),
+        el('div', { class: 'muted', text: __(`settings.companions.${a.key}_text`) }),
+      ]),
+      el('button', { class: 'chip chip-on', text: __('settings.companions.install'), onclick: () => openUrl(storeUrl(a.id)) }),
+    ]));
+  }
+  /** Carte d'invitation dans l'Aperçu, tant qu'une application manque et qu'elle n'a pas été masquée. */
+  function renderCompanionsHint(s) {
+    const box = $('companions-hint');
+    box.innerHTML = '';
+    const c = (s && s.companions) || {};
+    let hidden = false;
+    try { hidden = localStorage.getItem('tp.companionsHint') === 'hidden'; } catch (e) { /* ignoré */ }
+    const rows = companionButtons(c);
+    if (hidden || !rows.length) return;
+    box.appendChild(el('div', { class: 'card companions-card' }, [
+      el('div', { class: 'card-title', text: `💡 ${__('settings.companions.title')}` }),
+      el('p', { class: 'muted', text: __('settings.companions.text') }),
+      ...rows,
+      el('button', {
+        class: 'link', text: __('settings.companions.dismiss'),
+        onclick: () => { try { localStorage.setItem('tp.companionsHint', 'hidden'); } catch (e) { /* ignoré */ } box.innerHTML = ''; },
+      }),
+    ]));
+  }
+
+  /** 3.1.0 : état de SeasonPlan et des habitants UserPlan (onglet Réglages). */
+  async function renderCompanions() {
+    const box = $('o-companions');
+    box.innerHTML = '';
+    let s = state.status;
+    try { s = await api('GET', '/state'); state.status = s; } catch (e) { /* état précédent */ }
+    const c = (s && s.companions) || {};
+    const sp = c.seasonPlan;
+    box.appendChild(el('p', { class: 'muted', text: sp && sp.season
+      ? `🌦 ${__('settings.options.seasonplan_found', { name: sp.name, season: __(`settings.seasonplan.${sp.season}`) })}${sp.heatwave ? ` · 🔥 ${__('settings.seasonplan.heatwave')}` : ''}`
+      : `🌦 ${__('settings.options.seasonplan_none')}` }));
+    if (c.users && c.users.length) {
+      const list = c.users.map((u) => {
+        const st = [u.telework ? __('settings.occupants.state_telework') : '', __(u.present ? 'settings.occupants.state_present' : 'settings.occupants.state_away'),
+          u.asleep ? __('settings.occupants.state_asleep') : '', u.holiday ? __('settings.occupants.state_holiday') : ''].filter(Boolean).join(', ');
+        return `${u.name} (${st})`;
+      }).join(' · ');
+      box.appendChild(el('p', { class: 'muted', text: `👥 ${__('settings.options.userplan_found', { list })}` }));
+    } else {
+      box.appendChild(el('p', { class: 'muted', text: `👥 ${__('settings.options.userplan_none')}` }));
+    }
+    companionButtons(c).forEach((row) => box.appendChild(row)); // 3.1.1 : lien vers le store
   }
 
   function readNumber(id) {
@@ -1649,6 +2135,27 @@
     $('backup').value = JSON.stringify(plans, null, 2);
   }
 
+  /** 3.0.0 : ajoute les programmes collés sans remplacer les existants. */
+  async function addFromBackup() {
+    let list;
+    try {
+      list = JSON.parse($('backup').value);
+      if (!Array.isArray(list)) list = list && Array.isArray(list.plans) ? list.plans : [list];
+    } catch (e) {
+      toast(__('settings.options.bad_backup'), true);
+      return;
+    }
+    const ok = await confirmDialog(__('settings.options.confirm_add', { count: list.length }));
+    if (!ok) return;
+    try {
+      const added = await api('POST', '/plans/import', list);
+      toast(__('settings.options.added', { count: (added || []).length }));
+      await exportBackup();
+    } catch (e) {
+      toast(errorMessage(e), true);
+    }
+  }
+
   async function restoreBackup() {
     let list;
     try {
@@ -1670,6 +2177,202 @@
   }
 
   // ===================================================================== Démarrage
+  // ===================================================================== Flows en conflit (2.16.3)
+  function cardLabel(card) {
+    const key = `settings.flows.card_${card}`;
+    const v = __(key);
+    return v && v !== key ? v : card;
+  }
+
+  async function loadFlows(refresh) {
+    try {
+      let st = await api('GET', `/flows${refresh ? '?refresh=1' : ''}`);
+      // pas encore vérifié depuis le démarrage de l'app : on vérifie tout de suite
+      if (st && !st.scannedAt && !refresh) st = await api('GET', '/flows?refresh=1');
+      renderFlows(st || {});
+    } catch (e) {
+      renderFlows({ error: errorMessage(e) });
+    }
+  }
+
+  function renderFlows(st) {
+    const box = $('flows-list');
+    box.innerHTML = '';
+    const list = Array.isArray(st.conflicts) ? st.conflicts : [];
+    if (st.error) box.appendChild(el('p', { class: 'warn', text: __('settings.flows.error', { error: st.error }) }));
+    if (!list.length && !st.error) box.appendChild(el('p', { class: 'muted', text: __('settings.flows.none') }));
+    list.forEach((f) => box.appendChild(el('div', { class: 'item flow-item' }, [
+      el('span', { class: 'badge', text: '⚠️' }),
+      el('div', { class: 'main' }, [
+        el('div', { class: 'title', text: f.name }),
+        el('div', { class: 'sub', text: __(`settings.flows.${f.advanced ? 'advanced' : 'standard'}`) }),
+        ...f.devices.map((d) => el('div', {
+          class: 'sub',
+          text: __('settings.flows.device_line', { device: d.name, plans: d.plans.join(', '), cards: d.cards.map(cardLabel).join(', ') }),
+        })),
+      ]),
+    ])));
+    $('flows-checked').textContent = st.scannedAt ? __('settings.flows.checked', { date: formatDate(new Date(st.scannedAt).toISOString()) }) : '';
+  }
+
+  // ===================================================================== Journal (2.16.3)
+  const JOURNAL_ICON = {
+    set: '✓', fail: '⛔', external: '✋', guard: '⚠️', reg: '🌡', mode: '⚙️', season: '📅', away: '🏠', window: '🪟', flow: '⚠️',
+    hold: '✋', release: '↺', preheat: '⏰', rate: '📈', boost: '⚡', stale: '📵', fresh: '📶', vacancy: '🚪', priority: '⚖️', heatwave: '🔥',
+  };
+  const ALERTS = ['fail', 'external', 'guard', 'flow', 'stale'];
+  let journal = [];
+
+  async function loadJournal() {
+    try {
+      if (!state.status) state.status = await api('GET', '/state');
+      journal = (await api('GET', '/journal')) || [];
+      renderJournalFilter();
+      renderJournal();
+    } catch (e) {
+      toast(errorMessage(e), true);
+    }
+  }
+
+  function renderJournalFilter() {
+    const sel = $('j-filter');
+    const current = sel.value;
+    sel.innerHTML = '';
+    sel.appendChild(el('option', { value: '', text: __('settings.journal.all') }));
+    sel.appendChild(el('option', { value: 'alerts', text: __('settings.journal.alerts') }));
+    const seen = new Map();
+    journal.forEach((e) => {
+      if (e.device) seen.set(`d:${e.device.id}`, e.device.name);
+      if (e.plan) seen.set(`p:${e.plan.id}`, e.plan.name);
+    });
+    [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1])).forEach(([k, name]) => {
+      sel.appendChild(el('option', { value: k, text: `${k.startsWith('p:') ? '📋' : '🔌'} ${name}` }));
+    });
+    if ([...sel.options].some((o) => o.value === current)) sel.value = current;
+  }
+
+  function journalReason(e) {
+    const r = e.reason;
+    if (!r || r === 'schedule') return '';
+    if (r.startsWith('mode:')) {
+      const id = Object.entries({ DayAtHome: 1, DayAway: 2, Sleep: 3, Holiday: 4, OutOfSeason: 5 }).find(([k]) => k === r.slice(5));
+      return __('settings.journal.reason_mode', { mode: id ? __(`modes.${id[1]}`) : r.slice(5) });
+    }
+    const key = `settings.journal.reason_${r}`;
+    const v = __(key);
+    return v && v !== key ? v : '';
+  }
+
+  function journalText(e) {
+    const dev = e.device ? e.device.name : '';
+    const plan = e.plan ? e.plan.name : '';
+    switch (e.type) {
+      case 'set': {
+        const a = e.action || {};
+        if (a.kind === 'temperature') return __('settings.journal.set', { device: dev, value: fmtTemp(e.value != null ? e.value : a.value), plan });
+        if (a.kind === 'fan' && a.speed > 0) return __('settings.journal.set_fan', { device: dev, value: describeAction(a), plan });
+        return __('settings.journal.set_off', { device: dev, plan });
+      }
+      case 'fail': return __('settings.journal.fail', { device: dev, error: e.error || '' });
+      case 'external':
+        if (e.cap === 'onoff') return __(`settings.journal.external_${e.value ? 'on' : 'off'}`, { device: dev });
+        return __('settings.journal.external_mode', { device: dev, value: e.value });
+      case 'guard': return __('settings.journal.guard', { device: dev, count: e.count });
+      case 'reg': {
+        let st;
+        if (e.state === 'nodata') st = __('settings.plan.reg_nodata');
+        else if (e.state === 'on') st = __(`settings.plan.reg_on_${e.planType || 'heating'}`);
+        else st = __('settings.plan.reg_idle');
+        return __('settings.journal.reg', {
+          plan, temp: typeof e.temperature === 'number' ? fmtTemp(e.temperature) : '–', target: fmtTemp(e.target), state: st,
+        });
+      }
+      case 'mode': return __('settings.journal.mode', { value: __(`modes.${e.value}`) });
+      case 'season': return __('settings.journal.season', { value: __(`seasons.${e.value}`) });
+      case 'away': return __(`notification.away_${e.value ? 'on' : 'off'}`);
+      case 'window': return __(`notification.window_${e.open ? 'open' : 'closed'}`, {
+        names: (e.devices || []).map((d) => d.name).join(', '), plan,
+      });
+      case 'hold': return __('settings.journal.hold', { device: dev, time: formatTime(e.until) });
+      case 'release': return __('settings.journal.release', { device: dev });
+      case 'preheat': return __('settings.journal.preheat', {
+        plan, value: fmtTemp(e.target), time: formatTime(e.at), minutes: e.minutes,
+      });
+      case 'rate': return __(`settings.journal.rate_${e.planType === 'cooling' ? 'cooling' : 'heating'}`, { plan, value: num(Math.round(e.rate * 10) / 10) });
+      case 'boost': return __(`settings.journal.boost_${e.on ? 'on' : 'off'}`, { plan });
+      case 'vacancy': return __(`settings.journal.vacancy_${e.on ? 'on' : 'off'}`, { plan, value: fmtTemp(e.value) });
+      case 'heatwave': return __(`settings.journal.heatwave_${e.on ? 'on' : 'off'}`);
+      case 'priority': return __(`settings.journal.priority_${e.state}`, {
+        plan, outdoor: typeof e.outdoor === 'number' ? fmtTemp(e.outdoor) : '–',
+      });
+      case 'stale': return __('settings.journal.stale', { sensor: e.sensor ? e.sensor.name : '' });
+      case 'fresh': return __('settings.journal.fresh', { sensor: e.sensor ? e.sensor.name : '' });
+      case 'flow': return __('settings.journal.flow', {
+        flow: e.flow ? e.flow.name : '', devices: (e.devices || []).map((d) => d.name).join(', '),
+      });
+      default: return e.type;
+    }
+  }
+
+  function renderJournal() {
+    const box = $('journal');
+    box.innerHTML = '';
+    const f = $('j-filter').value;
+    const list = journal.filter((e) => {
+      if (!f) return true;
+      if (f === 'alerts') return ALERTS.includes(e.type);
+      if (f.startsWith('d:')) return e.device && e.device.id === f.slice(2);
+      if (f.startsWith('p:')) return e.plan && e.plan.id === f.slice(2);
+      return true;
+    });
+    if (!list.length) {
+      box.appendChild(el('p', { class: 'muted', text: __('settings.journal.empty') }));
+      return;
+    }
+    const locale = __('settings.locale') || 'fr-FR';
+    const tz = state.status ? state.status.timezone : undefined;
+    let day = null;
+    list.forEach((e) => {
+      const d = new Date(e.t);
+      let dayLabel;
+      let time;
+      try {
+        dayLabel = d.toLocaleDateString(locale, { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' });
+        time = d.toLocaleTimeString(locale, { timeZone: tz, hour: '2-digit', minute: '2-digit' });
+      } catch (err) {
+        dayLabel = d.toDateString();
+        time = d.toTimeString().slice(0, 5);
+      }
+      if (dayLabel !== day) {
+        day = dayLabel;
+        box.appendChild(el('div', { class: 'jday', text: dayLabel }));
+      }
+      const extra = [];
+      if (e.type === 'set') extra.push(journalReason(e));
+      if ((e.type === 'external' || e.type === 'guard') && e.flows && e.flows.length) {
+        extra.push(__('settings.journal.external_flows', { flows: e.flows.join(', ') }));
+      }
+      const sub = extra.filter(Boolean).join(' · ');
+      box.appendChild(el('div', { class: `jrow${ALERTS.includes(e.type) ? ' alert' : ''}` }, [
+        el('span', { class: 'jt', text: time }),
+        el('span', { class: 'ji', text: JOURNAL_ICON[e.type] || '•' }),
+        el('span', { class: 'jx' }, [journalText(e), sub ? el('span', { class: 'jr', text: sub }) : null]),
+      ]));
+    });
+  }
+
+  async function clearJournal() {
+    if (!(await confirmDialog(__('settings.journal.confirm_clear')))) return;
+    try {
+      await api('DELETE', '/journal');
+      journal = [];
+      renderJournalFilter();
+      renderJournal();
+    } catch (e) {
+      toast(errorMessage(e), true);
+    }
+  }
+
   function bind() {
     document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
 
@@ -1708,6 +2411,39 @@
       markDirty();
       renderWindow();
     });
+    $('pa-enabled').addEventListener('change', () => {
+      state.plan.preheat = { max: 60, ...(state.plan.preheat || {}), enabled: $('pa-enabled').checked };
+      markDirty();
+      renderComfort();
+    });
+    $('pi-enabled').addEventListener('change', () => {
+      state.plan.priority = { outdoor: 5, backup: 1.5, ...(state.plan.priority || {}), enabled: $('pi-enabled').checked };
+      markDirty();
+      renderComfort();
+    });
+    $('oc-enabled').addEventListener('change', () => {
+      const p = state.plan;
+      if ($('oc-enabled').checked) {
+        p.occupants = {
+          users: [], state: 'telework', match: 'any', value: defaultOccValue(p.type), ...(p.occupants || {}), enabled: true,
+        };
+      } else if (p.occupants) {
+        p.occupants = { ...p.occupants, enabled: false };
+      }
+      markDirty();
+      renderOccupants();
+    });
+    $('va-enabled').addEventListener('change', () => {
+      state.plan.vacancy = { delay: 30, reduction: 2, ...(state.plan.vacancy || {}), enabled: $('va-enabled').checked };
+      markDirty();
+      renderComfort();
+    });
+    $('backup-add').addEventListener('click', addFromBackup);
+    $('bo-enabled').addEventListener('change', () => {
+      state.plan.boost = { threshold: 2, ...(state.plan.boost || {}), enabled: $('bo-enabled').checked };
+      markDirty();
+      renderComfort();
+    });
     $('slot-add').addEventListener('click', addSlot);
     $('plan-save').addEventListener('click', savePlan);
     $('plan-save2').addEventListener('click', savePlan);
@@ -1718,6 +2454,10 @@
     $('t-back').addEventListener('click', backToSchedule);
 
     $('options-save').addEventListener('click', saveOptions);
+    $('flows-check').addEventListener('click', () => loadFlows(true));
+    $('j-refresh').addEventListener('click', loadJournal);
+    $('j-filter').addEventListener('change', renderJournal);
+    $('j-clear').addEventListener('click', clearJournal);
     $('backup-refresh').addEventListener('click', () => exportBackup().catch((e) => toast(errorMessage(e), true)));
     $('backup-restore').addEventListener('click', restoreBackup);
   }

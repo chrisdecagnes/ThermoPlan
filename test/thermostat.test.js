@@ -1,6 +1,6 @@
 'use strict';
 
-/* Thermostat virtuel : mode « Désactivé » (2.14.1). */
+/* Thermostat virtuel : mode « Désactivé » (2.14.1), tuile grisée via onoff (2.16.2). */
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -16,6 +16,7 @@ Module._load = function load(request, parent, isMain) {
 };
 const VirtualThermostatDevice = require('../drivers/virtual-thermostat/device');
 const compose = require('../.homeycompose/capabilities/thermostat_override.json');
+const driverCompose = require('../drivers/virtual-thermostat/driver.compose.json');
 const fr = require('../locales/fr.json');
 const en = require('../locales/en.json');
 
@@ -32,7 +33,7 @@ function makeDevice(plan) {
   controller.manual = [];
   controller.setManualTemperature = async (p, v) => { controller.manual.push(v); };
   const triggered = [];
-  const caps = { thermostat_override: '0' };
+  const caps = { onoff: true, thermostat_override: '0' };
   const dev = new VirtualThermostatDevice();
   Object.assign(dev, {
     planId: plan.id,
@@ -42,6 +43,7 @@ function makeDevice(plan) {
     triggered,
     driver: { triggerOverrideChanged: async (d, m) => { triggered.push(m); } },
     homey: { __: (k) => k },
+    hasCapability: (c) => c in caps || c === 'target_temperature' || c === 'measure_temperature',
     getCapabilityValue: (c) => caps[c],
     setCapabilityValue: async (c, v) => { caps[c] = v; },
     getAvailable: () => true,
@@ -96,4 +98,34 @@ test('régler la consigne d’un programme désactivé le réactive en « Manuel
 test('un mode inconnu est refusé', async () => {
   const dev = makeDevice({ id: 'p1', enabled: true });
   await assert.rejects(() => dev.changeThermostatMode(9));
+});
+
+test('le thermostat virtuel a la capacité onoff (tuile grisée quand le programme est désactivé)', () => {
+  assert.ok(driverCompose.capabilities.includes('onoff'));
+  assert.strictEqual(driverCompose.capabilitiesOptions.onoff.title.fr, 'Programme actif');
+});
+
+test('onoff suit l’état du programme', async () => {
+  const off = makeDevice({ id: 'p1', enabled: false });
+  await off.refresh();
+  assert.strictEqual(off.caps.onoff, false);
+  const on = makeDevice({ id: 'p1', enabled: true });
+  on.caps.onoff = false;
+  await on.refresh();
+  assert.strictEqual(on.caps.onoff, true);
+});
+
+test('« Désactivé » éteint la tuile, un autre mode la rallume', async () => {
+  const dev = makeDevice({ id: 'p1', enabled: true });
+  await dev.changeThermostatMode(ThermostatMode.Disabled);
+  assert.strictEqual(dev.caps.onoff, false);
+  await dev.changeThermostatMode(ThermostatMode.FullManual);
+  assert.strictEqual(dev.caps.onoff, true);
+});
+
+test('régler la consigne d’un programme désactivé rallume la tuile', async () => {
+  const dev = makeDevice({ id: 'p1', enabled: false });
+  dev.caps.onoff = false;
+  await dev.onTargetTemperature(20);
+  assert.strictEqual(dev.caps.onoff, true);
 });

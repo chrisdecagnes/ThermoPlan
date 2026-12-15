@@ -16,7 +16,7 @@ Chauffage, climatisation et ventilation programmés et **pilotés directement** 
 Réécriture en JavaScript (SDK 3) de [homey-heating](https://github.com/mskg/homey-heating) de Markus Kling (GPL-3.0),
 traduite en français et étendue à la **climatisation** et aux **ventilateurs**.
 
-Logo : cycle des saisons (flèche chaude / flèche froide) autour d'un thermomètre — `assets/icon.svg` (monochrome, recoloré par Homey) ; images du store générées par `scripts/render-images.js`.
+Logo : cycle des saisons (flèche chaude / flèche froide) autour d'un thermomètre — `assets/icon.svg` (monochrome, recoloré par Homey) ; images du store générées par `scripts/store-images.py` (rsvg-convert).
 
 ## ThermoPlan et Heating Controller
 
@@ -55,9 +55,48 @@ Détails et textes de la nouvelle soumission : [docs/RESOUMISSION-HOMEY.md](docs
 - **Arrêt d'un programme quand personne n'est à la maison** (v2.14) : option par programme, tout de suite ou après un délai, reprise ou désactivation au retour.
 - **Moyenne des sondes des zones** (v2.15) : la sonde de la pièce peut être la moyenne des sondes de température des zones du programme (sondes intégrées aux appareils pilotés écartées s'il y en a d'autres, choix manuel possible).
 - **Radiateurs on/off** (v2.16) : modules on/off déclarés « Radiateur » dans Homey, allumés / éteints par ThermoPlan d'après la sonde de la pièce ou la moyenne des zones (éteints sans mesure ou en hors-gel).
+- **Climatiseurs remis en état** (v2.16.3) : un climatiseur éteint ou changé de mode hors de ThermoPlan (Flow, télécommande, autre app) alors que son programme le demande est remis en état au bout de 30 s, 4 fois par heure au plus, puis notification. La consigne de température réglée à la main reste, elle, conservée jusqu'au point de consigne suivant.
+- **Flows en conflit** (v2.16.3, `lib/flows.js`) : liste dans l'onglet Réglages des Flows actifs (standard et avancés) qui pilotent un appareil d'un programme actif, bandeau dans l'Aperçu, notification quand un nouveau Flow en conflit apparaît.
+- **Journal d'activité** (v2.16.3, `lib/journal.js`) : onglet « Journal », ce que ThermoPlan a fait et pourquoi (300 dernières entrées, filtres par appareil, programme ou alertes).
+- **Confort** (v2.17, `lib/comfort.js`) : démarrage anticipé d'après la vitesse apprise de la pièce, mode puissant des climatiseurs loin de la consigne, arrêt manuel d'une clim respecté jusqu'à la plage suivante (option), sondes de pièce muettes écartées de la moyenne.
+- **Clim d'abord, pièce vide, consommation** (v3.0) : par temps doux la clim chauffe seule et les radiateurs ne viennent qu'en renfort ; consigne réduite quand les détecteurs de présence n'ont vu personne ; kWh par programme (aujourd'hui, 7 et 31 jours, `lib/energy.js`) ; bouton « Ajouter » pour importer des programmes sans remplacer les existants.
 - **Fuseau horaire** : le SDK 3 tourne en UTC, les programmes sont évalués dans le fuseau du Homey.
 - **Écritures minimales** : évaluation chaque minute, écriture uniquement quand l'état calculé d'un programme change, et seulement si la valeur de l'appareil diffère. Un réglage manuel fait sur un thermostat est conservé jusqu'au point de consigne suivant. 3 tentatives en cas d'échec.
 - **Sauvegarde/restauration** JSON, compatible avec les sauvegardes de l'application d'origine (programmes importés comme « chauffage »).
+
+## Plusieurs programmes sur les mêmes appareils
+
+Un appareil peut appartenir à plusieurs programmes, par exemple un programme général et un programme réservé au télétravail. **Aucun programme n'en désactive un autre** : tous les programmes actifs calculent leur consigne en même temps, puis ThermoPlan choisit, appareil par appareil, la consigne à appliquer (`calculator.resolveConflict`, appelé par `controller.applyEvaluations`).
+
+### Règles de choix
+
+1. **Fenêtre ouverte** : elle l'emporte sur toute autre consigne.
+2. **Une température l'emporte sur un « Arrêt »** : un programme à l'arrêt ne coupe jamais un appareil qu'un autre programme chauffe ou refroidit.
+3. Entre plusieurs températures, le réglage **Options › Conflits entre programmes** décide :
+   - chauffage : la **plus haute** (par défaut) ou la plus basse ;
+   - climatisation : la **plus basse** (par défaut) ou la plus haute ;
+   - ventilation : la vitesse la plus élevée.
+4. Si des programmes de chauffage et de climatisation actifs toute l'année se croisent, le chauffage prime en hiver et la climatisation en été.
+
+### Condition « Habitants » (UserPlan) et valeur « Sinon »
+
+Un programme dont la condition *Habitants* n'est pas remplie (par exemple « Corinne en télétravail ») **reste actif** : il envoie alors sa valeur **« Sinon »**, qui entre elle aussi dans le choix ci-dessus.
+
+Exemple : « salon-chaud » (cas général) et « salon-chaud-teletrav » (si quelqu'un est en télétravail), sur les mêmes radiateurs, règle chauffage « la plus haute » :
+
+| Situation | salon-chaud | salon-chaud-teletrav | Consigne appliquée |
+|---|---|---|---|
+| Télétravail, journée | 19 °C | 21 °C | **21 °C** (télétravail) |
+| Télétravail, plage télétravail plus basse | 21 °C | 20 °C | **21 °C** (général) |
+| Pas de télétravail, « Sinon » = 17 °C, nuit | 16 °C | 17 °C | **17 °C** ⚠️ |
+| Pas de télétravail, « Sinon » = Arrêt, nuit | 16 °C | Arrêt | **16 °C** (général) |
+
+### Réglage conseillé
+
+- Mettre la valeur **« Sinon » sur « Arrêt »** dans le programme conditionnel : comme un arrêt perd toujours face à une température, ce programme n'a alors aucun effet quand sa condition n'est pas remplie.
+- Garder la règle chauffage sur **« la plus haute »** et régler les plages du programme conditionnel **au-dessus** de celles du programme général sur les créneaux où il doit prendre le dessus.
+- Attention : si le programme général est lui-même sur « Arrêt » à un moment, n'importe quelle consigne du programme conditionnel s'applique, même basse.
+- Le Journal d'activité indique, pour chaque changement, le programme qui l'a emporté.
 
 ## Arborescence
 
@@ -74,6 +113,10 @@ lib/outdoor.js            saison selon la température extérieure (moyenne glis
 lib/repository.js         stockage + validation des programmes
 lib/devices.js            accès aux appareils Homey (homey-api), sondes, pilotage
 lib/controller.js         ordonnanceur, modes, saisons, conflits, notifications
+lib/flows.js              Flows qui pilotent aussi les appareils de ThermoPlan
+lib/journal.js            journal d'activité (onglet Journal)
+lib/comfort.js            démarrage anticipé, mode puissant, arrêt manuel, priorité clim, pièce vide
+lib/energy.js             consommation par programme (compteurs meter_power)
 drivers/virtual-thermostat/   thermostat virtuel
 widgets/thermoplan/       widget de tableau de bord (page, API, aperçus clair/sombre)
 settings/                 page de réglages (HTML/JS sans dépendance) ; settings/slots.js = calcul des plages (partagé)
