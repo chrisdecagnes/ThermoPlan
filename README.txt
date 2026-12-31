@@ -1,0 +1,3 @@
+ThermoPlan runs your heating, air conditioning and fans from weekly schedules, without building a single Flow. Choose the rooms and devices of a schedule, set the times and temperatures, and ThermoPlan adjusts your thermostats, radiator valves, heaters, air conditioners and fans by itself, using the room temperature to decide when to heat or cool.
+
+The app follows the seasons: heating in winter, cooling and fans in summer, based on dates or on the outdoor temperature. It adapts to your daily life with modes such as a day at home, holidays or sleeping, pauses when a window is open or when nobody is home, and lets you adjust a schedule by hand from its virtual thermostat or from the dashboard widget.

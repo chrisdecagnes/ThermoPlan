@@ -1,0 +1,3 @@
+ThermoPlan regelt je verwarming, airconditioning en ventilatoren met weekschema's, zonder dat je één Flow hoeft te maken. Kies de ruimtes en apparaten van een schema, stel de tijden en temperaturen in, en ThermoPlan past zelf je thermostaten, radiatorkranen, kachels, airco's en ventilatoren aan, op basis van de kamertemperatuur om te bepalen wanneer er verwarmd of gekoeld moet worden.
+
+De app volgt de seizoenen: verwarmen in de winter, koelen en ventileren in de zomer, op basis van data of van de buitentemperatuur. Hij past zich aan je dagelijks leven aan met modi zoals een dag thuis, vakantie of slapen, pauzeert als er een raam openstaat of als er niemand thuis is, en laat je een schema met de hand bijstellen via de virtuele thermostaat of de dashboardwidget.

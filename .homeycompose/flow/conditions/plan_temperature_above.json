@@ -1,0 +1,52 @@
+{
+  "title": {
+    "en": "The temperature of a schedule !{{is|is not}} above...",
+    "fr": "La température d’un programme !{{est|n’est pas}} au-dessus de...",
+    "nl": "De temperatuur van een schema !{{is|is niet}} hoger dan...",
+    "de": "Die Temperatur eines Zeitplans !{{ist|ist nicht}} über..."
+  },
+  "titleFormatted": {
+    "en": "The temperature of [[plan]] !{{is|is not}} above [[temperature]] °C",
+    "fr": "La température de [[plan]] !{{est|n’est pas}} au-dessus de [[temperature]] °C",
+    "nl": "De temperatuur van [[plan]] !{{is|is niet}} hoger dan [[temperature]] °C",
+    "de": "Die Temperatur von [[plan]] !{{ist|ist nicht}} über [[temperature]] °C"
+  },
+  "hint": {
+    "en": "Room sensor of the schedule if one is chosen, otherwise the average of its devices. Use “is not” for “below or equal”.",
+    "fr": "Sonde de la pièce du programme si elle est choisie, sinon moyenne de ses appareils. « n’est pas » = en dessous ou égale.",
+    "nl": "Kamersensor van het schema als die gekozen is, anders het gemiddelde van de apparaten. Gebruik „is niet” voor „lager of gelijk”.",
+    "de": "Raumsensor des Zeitplans, falls gewählt, sonst der Mittelwert seiner Geräte. „Ist nicht“ bedeutet „darunter oder gleich“."
+  },
+  "args": [
+    {
+      "type": "autocomplete",
+      "name": "plan",
+      "title": {
+        "en": "Schedule",
+        "fr": "Programme",
+        "nl": "Schema",
+        "de": "Zeitplan"
+      },
+      "placeholder": {
+        "en": "Search for a schedule...",
+        "fr": "Rechercher un programme...",
+        "nl": "Zoek een schema...",
+        "de": "Zeitplan suchen..."
+      }
+    },
+    {
+      "type": "number",
+      "name": "temperature",
+      "title": {
+        "en": "Temperature",
+        "fr": "Température",
+        "nl": "Temperatuur",
+        "de": "Temperatur"
+      },
+      "placeholder": "20",
+      "min": -20,
+      "max": 50,
+      "step": 0.5
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": {
+    "en": "Away mode !{{is|is not}} active",
+    "fr": "Le mode absence !{{est|n’est pas}} actif",
+    "nl": "Afwezigheidsmodus !{{is|is niet}} actief",
+    "de": "Abwesenheitsmodus !{{ist|ist nicht}} aktiv"
+  },
+  "hint": {
+    "en": "While away mode is active, every schedule is paused.",
+    "fr": "Tant que le mode absence est actif, toutes les programmations sont en pause.",
+    "nl": "Zolang de afwezigheidsmodus actief is, zijn alle schema's gepauzeerd.",
+    "de": "Solange der Abwesenheitsmodus aktiv ist, sind alle Zeitpläne pausiert."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "title": {
+    "en": "The temperature of a schedule changed",
+    "fr": "La température d’un programme a changé",
+    "nl": "De temperatuur van een schema is veranderd",
+    "de": "Die Temperatur eines Zeitplans hat sich geändert"
+  },
+  "titleFormatted": {
+    "en": "The temperature of [[plan]] changed",
+    "fr": "La température de [[plan]] a changé",
+    "nl": "De temperatuur van [[plan]] is veranderd",
+    "de": "Die Temperatur von [[plan]] hat sich geändert"
+  },
+  "hint": {
+    "en": "Room sensor of the schedule if one is chosen, otherwise the average of its devices. Checked every minute.",
+    "fr": "Sonde de la pièce du programme si elle est choisie, sinon moyenne de ses appareils. Vérifié chaque minute.",
+    "nl": "Kamersensor van het schema als die gekozen is, anders het gemiddelde van de apparaten. Elke minuut gecontroleerd.",
+    "de": "Raumsensor des Zeitplans, falls gewählt, sonst der Mittelwert seiner Geräte. Jede Minute geprüft."
+  },
+  "args": [
+    {
+      "type": "autocomplete",
+      "name": "plan",
+      "title": {
+        "en": "Schedule",
+        "fr": "Programme",
+        "nl": "Schema",
+        "de": "Zeitplan"
+      },
+      "placeholder": {
+        "en": "Search for a schedule...",
+        "fr": "Rechercher un programme...",
+        "nl": "Zoek een schema...",
+        "de": "Zeitplan suchen..."
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "temperature",
+      "type": "number",
+      "title": {
+        "en": "Temperature",
+        "fr": "Température",
+        "nl": "Temperatuur",
+        "de": "Temperatur"
+      },
+      "example": 20.5
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous temperature",
+        "fr": "Température précédente",
+        "nl": "Vorige temperatuur",
+        "de": "Vorherige Temperatur"
+      },
+      "example": 20.3
+    },
+    {
+      "name": "plan_name",
+      "type": "string",
+      "title": {
+        "en": "Schedule",
+        "fr": "Programme",
+        "nl": "Schema",
+        "de": "Zeitplan"
+      },
+      "example": {
+        "en": "Living room",
+        "fr": "Salon",
+        "nl": "Woonkamer",
+        "de": "Wohnzimmer"
+      }
+    }
+  ]
+}

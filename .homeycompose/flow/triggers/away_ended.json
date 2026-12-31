@@ -1,0 +1,14 @@
+{
+  "title": {
+    "en": "Away mode ended",
+    "fr": "Le mode absence est terminé",
+    "nl": "Afwezigheidsmodus beëindigd",
+    "de": "Abwesenheitsmodus beendet"
+  },
+  "hint": {
+    "en": "Someone is home again: the schedules resume.",
+    "fr": "Quelqu’un est de retour à la maison : les programmations reprennent.",
+    "nl": "Er is weer iemand thuis: de schema's worden hervat.",
+    "de": "Jemand ist wieder zu Hause: die Zeitpläne laufen weiter."
+  }
+}
